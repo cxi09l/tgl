@@ -1,6 +1,6 @@
 name: Release
 
-# NOTE: Automatic release on master push is disabled until PyPI/Pages
+# NOTE: Automatic release on master push is disabled until PyPI
 # publishing is set up; trigger manually via workflow dispatch instead.
 on:
   workflow_dispatch:
@@ -36,9 +36,6 @@ jobs:
           enable-cache: true
           python-version: "3.13"
 
-      - name: Install dependencies
-        run: uv sync --extra docs
-
       - name: Build distribution 📦
         run: uv build
 
@@ -48,9 +45,3 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           password: ${{ secrets.PYPI_API_TOKEN }}
-
-      # NOTE: No docs site is hosted yet; gh-deploy pushes to the gh-pages
-      # branch, but the page is only served once GitHub Pages is enabled
-      # in the repo settings.
-      - name: Publish documentation
-        run: uv run mkdocs gh-deploy --force

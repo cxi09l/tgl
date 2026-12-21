@@ -51,11 +51,6 @@ test = [
     "pytest-cov==2.12.1",
     "factory_boy==3.2.1",
 ]
-docs = [
-    "mkdocs==1.4.2",
-    "mkdocs-material==8.1.7",
-]
-
 [tool.setuptools.packages.find]
 include = ["tgl*"]
 

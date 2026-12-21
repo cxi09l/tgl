@@ -9,10 +9,10 @@ For submitting PRs, they need to have test coverage. GitHub Actions runs the uni
 If you want to run the `tgl` CLI during development, set up the project with [uv](https://docs.astral.sh/uv/):
 
 ```shell
-uv sync --extra test --extra docs
+uv sync --extra test
 ```
 
-This creates a virtualenv at `.venv` with the package installed in editable mode plus all test and docs dependencies. Run the CLI via `uv run tgl ls`, or activate the venv (`source .venv/bin/activate`) and call `tgl` directly. If you have `tgl` installed globally (e.g. via `uv tool install tgl`), source your shell profile again to pick up the new symlinked version.
+This creates a virtualenv at `.venv` with the package installed in editable mode plus the test dependencies. Run the CLI via `uv run tgl ls`, or activate the venv (`source .venv/bin/activate`) and call `tgl` directly. If you have `tgl` installed globally (e.g. via `uv tool install tgl`), source your shell profile again to pick up the new symlinked version.
 
 Also, if you find yourself with non-descriptive exception, you can set env. variable `export TGL_EXCEPTIONS=1` which
  will then give you the full stack trace.

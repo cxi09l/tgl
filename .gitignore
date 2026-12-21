@@ -21,6 +21,3 @@ dist
 .venv/
 AUTHORS
 ChangeLog
-
-# Docs
-site/
