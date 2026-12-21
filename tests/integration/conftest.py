@@ -40,20 +40,20 @@ def cleanup():
 def cmd(request):
     node = request.node
 
-    if node.get_closest_marker('premium'):
-        return helpers.wrapper_inner_cmd(config='premium.config')
+    if node.get_closest_marker("premium"):
+        return helpers.wrapper_inner_cmd(config="premium.config")
     else:
-        return helpers.wrapper_inner_cmd(config='non-premium.config')
+        return helpers.wrapper_inner_cmd(config="non-premium.config")
 
 
 @pytest.fixture()
 def factories(request):
     node = request.node
 
-    if node.get_closest_marker('premium'):
-        factories_module.module_config = helpers.get_config('premium.config')
+    if node.get_closest_marker("premium"):
+        factories_module.module_config = helpers.get_config("premium.config")
     else:
-        factories_module.module_config = helpers.get_config('non-premium.config')
+        factories_module.module_config = helpers.get_config("non-premium.config")
 
     return factories_module
 
@@ -62,10 +62,10 @@ def factories(request):
 def config(request):
     node = request.node
 
-    if node.get_closest_marker('premium'):
-        return helpers.get_config('premium.config')
+    if node.get_closest_marker("premium"):
+        return helpers.get_config("premium.config")
     else:
-        return helpers.get_config('non-premium.config')
+        return helpers.get_config("non-premium.config")
 
 
 @pytest.fixture(scope="session", autouse=True)

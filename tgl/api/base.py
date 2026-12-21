@@ -9,9 +9,9 @@ from inspect import Signature, Parameter
 from tgl import utils, exceptions
 from tgl.api import fields as model_fields
 
-logger = logging.getLogger('tgl.api.base')
+logger = logging.getLogger("tgl.api.base")
 
-Entity = typing.TypeVar('Entity', bound='TogglEntity')
+Entity = typing.TypeVar("Entity", bound="TogglEntity")
 
 
 def evaluate_conditions(conditions, entity, contain=False):  # type: (typing.Dict, Entity, bool) -> bool
@@ -24,7 +24,7 @@ def evaluate_conditions(conditions, entity, contain=False):  # type: (typing.Dic
     :param conditions: dict
     :return:
     """
-    logger.debug(f'EvaluatingConditions: Filtering based on conditions: {conditions}')
+    logger.debug(f"EvaluatingConditions: Filtering based on conditions: {conditions}")
 
     for key, value in conditions.items():
         try:
@@ -33,7 +33,7 @@ def evaluate_conditions(conditions, entity, contain=False):  # type: (typing.Dic
             try:
                 field = entity.__mapped_fields__[key]
             except KeyError:
-                logger.debug(f'EvaluatingConditions: Field {key} not found in entity {entity}')
+                logger.debug(f"EvaluatingConditions: Field {key} not found in entity {entity}")
                 return False
 
         if isinstance(field, model_fields.MappingField):
@@ -41,7 +41,7 @@ def evaluate_conditions(conditions, entity, contain=False):  # type: (typing.Dic
                 value = value.id
 
                 if value is None:
-                    raise RuntimeError('Condition\'s entity was not yet saved! We can\'t compere unsaved instances!')
+                    raise RuntimeError("Condition's entity was not yet saved! We can't compere unsaved instances!")
 
             mapped_entity_id = entity.__dict__.get(field.mapped_field)
 
@@ -50,7 +50,7 @@ def evaluate_conditions(conditions, entity, contain=False):  # type: (typing.Dic
                 continue
 
             if value != mapped_entity_id:
-                logger.debug(f'EvaluatingConditions: Mapped entity\'s ID does not match')
+                logger.debug("EvaluatingConditions: Mapped entity's ID does not match")
                 return False
 
             continue
@@ -70,8 +70,9 @@ def evaluate_conditions(conditions, entity, contain=False):  # type: (typing.Dic
             if isinstance(value, set) and not entity_value._inner_set.issuperset(value):
                 return False
 
-            if isinstance(value, model_fields.SetContainer) \
-                    and not entity_value._inner_set.issuperset(value._inner_set):
+            if isinstance(value, model_fields.SetContainer) and not entity_value._inner_set.issuperset(
+                value._inner_set
+            ):
                 return False
 
             continue
@@ -86,7 +87,7 @@ def evaluate_conditions(conditions, entity, contain=False):  # type: (typing.Dic
             continue
 
         if str(entity_value) != str(value):
-            logger.debug(f'EvaluatingConditions: String values do not match: {entity_value} != {value}')
+            logger.debug(f"EvaluatingConditions: String values do not match: {entity_value} != {value}")
             return False
 
     return True
@@ -115,7 +116,7 @@ class TogglSet(object):
         :raises exceptions.TogglException: When instance is already bound TogglException is raised.
         """
         if self.entity_cls is not None:
-            raise exceptions.TogglException('The instance is already bound to a class {}!'.format(self.entity_cls))
+            raise exceptions.TogglException("The instance is already bound to a class {}!".format(self.entity_cls))
 
         self.entity_cls = cls
 
@@ -128,7 +129,7 @@ class TogglSet(object):
             return self._url
 
         if self.entity_cls is None:
-            raise exceptions.TogglException('The TogglSet instance is not binded to any TogglEntity!')
+            raise exceptions.TogglException("The TogglSet instance is not binded to any TogglEntity!")
 
         return self.entity_cls.get_endpoints_name()
 
@@ -141,7 +142,7 @@ class TogglSet(object):
         :param conditions: If caller == 'filter' then contain conditions for filtering. Passed as reference,
         therefore any modifications will result modifications
         """
-        return '/me/{}'.format(self.entity_endpoints_name)
+        return "/me/{}".format(self.entity_endpoints_name)
 
     def build_detail_url(self, eid, config, conditions):  # type: (int, utils.Config, typing.Dict) -> str
         """
@@ -152,7 +153,7 @@ class TogglSet(object):
         :param conditions: If caller == 'filter' then contain conditions for filtering. Passed as reference,
         therefore any modifications will result modifications
         """
-        return '/me/{}/{}'.format(self.entity_endpoints_name, eid)
+        return "/me/{}/{}".format(self.entity_endpoints_name, eid)
 
     @property
     def can_get_detail(self):  # type: (TogglSet) -> bool
@@ -193,14 +194,14 @@ class TogglSet(object):
         :raises exceptions.TogglMultipleResultsException: When multiple results is returned base on the specified conditions.
         """
         if self.entity_cls is None:
-            raise exceptions.TogglException('The TogglSet instance is not binded to any TogglEntity!')
+            raise exceptions.TogglException("The TogglSet instance is not binded to any TogglEntity!")
 
         config = config or utils.Config.factory()
 
         if id is not None:
             if self.can_get_detail:
                 try:
-                    fetched_entity = utils.toggl(self.build_detail_url(id, config, conditions), 'get', config=config)
+                    fetched_entity = utils.toggl(self.build_detail_url(id, config, conditions), "get", config=config)
                     if fetched_entity is None:
                         return None
 
@@ -211,7 +212,7 @@ class TogglSet(object):
                 # TODO: [Q/Design] Is this desired fallback?
                 # Most probably it is desired for Toggl usecase, because some Entities does not have detail view (eq. Users) and need
                 # to do query for whole list and then filter out the entity based on ID.
-                conditions['id'] = id
+                conditions["id"] = id
 
         entries = self.filter(config=config, **conditions)
 
@@ -227,20 +228,20 @@ class TogglSet(object):
         """
         Helper method that fetches all objects from given URL and deserialize them.
         """
-        fetched_entities = utils.toggl(url, 'get', config=config)
+        fetched_entities = utils.toggl(url, "get", config=config)
 
         if isinstance(fetched_entities, dict):
-            fetched_entities = fetched_entities.get('data')
+            fetched_entities = fetched_entities.get("data")
 
         if fetched_entities is None:
             return []
 
         output = [self.entity_cls.deserialize(config=config, **entry) for entry in fetched_entities]
-        if order == 'desc':
+        if order == "desc":
             return output[::-1]
         return output
 
-    def filter(self, order='asc', config=None, contain=False, **conditions):  # type: (str, utils.Config, bool, **typing.Any) -> typing.List[Entity]
+    def filter(self, order="asc", config=None, contain=False, **conditions):  # type: (str, utils.Config, bool, **typing.Any) -> typing.List[Entity]
         """
         Method that fetches all entries and filter them out based on specified conditions.
 
@@ -252,19 +253,20 @@ class TogglSet(object):
         config = config or utils.Config.factory()
 
         if self.entity_cls is None:
-            raise exceptions.TogglException('The TogglSet instance is not binded to any TogglEntity!')
+            raise exceptions.TogglException("The TogglSet instance is not binded to any TogglEntity!")
 
         if not self.can_get_list:
-            raise exceptions.TogglNotAllowedException('Entity {} is not allowed to fetch list from the API!'
-                                            .format(self.entity_cls))
+            raise exceptions.TogglNotAllowedException(
+                "Entity {} is not allowed to fetch list from the API!".format(self.entity_cls)
+            )
 
-        url = self.build_list_url('filter', config, conditions)
+        url = self.build_list_url("filter", config, conditions)
         fetched_entities = self._fetch_all(url, order, config)
 
         if fetched_entities is None:
             return []
 
-        logger.debug(f'Filter: Fetched {fetched_entities} entities')
+        logger.debug(f"Filter: Fetched {fetched_entities} entities")
 
         # There are no specified conditions ==> return all
         if not conditions:
@@ -272,7 +274,7 @@ class TogglSet(object):
 
         return [entity for entity in fetched_entities if evaluate_conditions(conditions, entity, contain)]
 
-    def all(self, order='asc', config=None, **kwargs):  # type: (str, utils.Config, **typing.Any) -> typing.List[Entity]
+    def all(self, order="asc", config=None, **kwargs):  # type: (str, utils.Config, **typing.Any) -> typing.List[Entity]
         """
         Method that fetches all entries and deserialize them into instances of the binded entity.
 
@@ -281,19 +283,20 @@ class TogglSet(object):
         :raises exceptions.TogglNotAllowedException: When retrieving a list of objects is not allowed.
         """
         if self.entity_cls is None:
-            raise exceptions.TogglException('The TogglSet instance is not binded to any TogglEntity!')
+            raise exceptions.TogglException("The TogglSet instance is not binded to any TogglEntity!")
 
         if not self.can_get_list:
-            raise exceptions.TogglNotAllowedException('Entity {} is not allowed to fetch list from the API!'
-                                            .format(self.entity_cls))
+            raise exceptions.TogglNotAllowedException(
+                "Entity {} is not allowed to fetch list from the API!".format(self.entity_cls)
+            )
 
         config = config or utils.Config.factory()
-        url = self.build_list_url('all', config, kwargs)
+        url = self.build_list_url("all", config, kwargs)
 
         return self._fetch_all(url, order, config)
 
     def __str__(self):
-        return 'TogglSet<{}>'.format(self.entity_cls.__name__)
+        return "TogglSet<{}>".format(self.entity_cls.__name__)
 
 
 class WorkspacedTogglSet(TogglSet):
@@ -303,16 +306,16 @@ class WorkspacedTogglSet(TogglSet):
 
     @classmethod
     def _get_workspace_id(cls, config, conditions):  # type: (utils.Config, typing.Dict) -> int
-        if conditions.get('workspace') is not None:
-            return conditions['workspace'].id
-        elif conditions.get('workspace_id') is not None:
-            return conditions['workspace_id']
+        if conditions.get("workspace") is not None:
+            return conditions["workspace"].id
+        elif conditions.get("workspace_id") is not None:
+            return conditions["workspace_id"]
         else:
-            return conditions.get('wid') or config.default_workspace.id
+            return conditions.get("wid") or config.default_workspace.id
 
     def build_list_url(self, caller, config, conditions):  # type: (str, utils.Config, typing.Dict) -> str
         wid = self._get_workspace_id(config, conditions)
-        return f'/workspaces/{wid}/{self.entity_endpoints_name}'
+        return f"/workspaces/{wid}/{self.entity_endpoints_name}"
 
     def build_detail_url(self, eid, config, conditions):  # type: (int, utils.Config, typing.Dict) -> str
         """
@@ -336,11 +339,16 @@ class TogglEntityMeta(ABCMeta):
         """
         Creates Signature object for validation of passed args and kwargs. Currently not used for validation.
         """
-        non_default_parameters = [Parameter(field.name, Parameter.POSITIONAL_OR_KEYWORD) for field in fields.values()
-                                  if field.name != 'id' and field.required]
-        default_parameters = [Parameter(field.name, Parameter.POSITIONAL_OR_KEYWORD, default=field.default) for field in
-                              fields.values()
-                              if field.name != 'id' and not field.required]
+        non_default_parameters = [
+            Parameter(field.name, Parameter.POSITIONAL_OR_KEYWORD)
+            for field in fields.values()
+            if field.name != "id" and field.required
+        ]
+        default_parameters = [
+            Parameter(field.name, Parameter.POSITIONAL_OR_KEYWORD, default=field.default)
+            for field in fields.values()
+            if field.name != "id" and not field.required
+        ]
 
         return Signature(non_default_parameters + default_parameters)
 
@@ -356,7 +364,7 @@ class TogglEntityMeta(ABCMeta):
         for key, field in attrs.items():
             if isinstance(field, model_fields.TogglField):
                 if key in fields:
-                    logger.warning(f'Field \'{key}\' is being overridden')
+                    logger.warning(f"Field '{key}' is being overridden")
 
                 field.name = key
                 fields[key] = field
@@ -373,7 +381,11 @@ class TogglEntityMeta(ABCMeta):
         for field in fields.values():
             if isinstance(field, model_fields.MappingField):
                 if field.mapped_field in out:
-                    raise TypeError('MappingField conflict! There is already other field who is mapped to \'{}\''.format(field.mapped_field))
+                    raise TypeError(
+                        "MappingField conflict! There is already other field who is mapped to '{}'".format(
+                            field.mapped_field
+                        )
+                    )
 
                 out[field.mapped_field] = field
 
@@ -387,13 +399,13 @@ class TogglEntityMeta(ABCMeta):
         new_class = super().__new__(mcs, name, bases, attrs, **kwargs)
 
         fields = mcs._make_fields(attrs, bases)
-        setattr(new_class, '__fields__', fields)
-        setattr(new_class, '__mapped_fields__', mcs._make_mapped_fields(fields))
-        setattr(new_class, '__signature__', mcs._make_signature(fields))
+        setattr(new_class, "__fields__", fields)
+        setattr(new_class, "__mapped_fields__", mcs._make_mapped_fields(fields))
+        setattr(new_class, "__signature__", mcs._make_signature(fields))
 
         # Add objects only if they are not defined to allow custom TogglSet implementations
-        if 'objects' not in new_class.__dict__:
-            setattr(new_class, 'objects', WorkspacedTogglSet(new_class))
+        if "objects" not in new_class.__dict__:
+            setattr(new_class, "objects", WorkspacedTogglSet(new_class))
         else:
             try:
                 new_class.objects.bind_to_class(new_class)
@@ -434,7 +446,7 @@ class TogglEntity(metaclass=TogglEntityMeta):
         self.__change_dict__ = {}
 
         for field in self.__fields__.values():
-            if field.name in {'id'}:
+            if field.name in {"id"}:
                 continue
 
             if isinstance(field, model_fields.MappingField):
@@ -449,12 +461,12 @@ class TogglEntity(metaclass=TogglEntityMeta):
                     continue
 
                 if field.default is model_fields.NOTSET and field.required:
-                    raise TypeError('We need \'{}\' attribute!'.format(field.mapped_field))
+                    raise TypeError("We need '{}' attribute!".format(field.mapped_field))
                 continue
 
             if field.name not in kwargs:
                 if field.default is model_fields.NOTSET and field.required:
-                    raise TypeError('We need \'{}\' attribute!'.format(field.name))
+                    raise TypeError("We need '{}' attribute!".format(field.name))
             else:  # Set the attribute only when there is some value to set, so default values could work properly
                 field.init(self, kwargs[field.name])
 
@@ -472,21 +484,21 @@ class TogglEntity(metaclass=TogglEntityMeta):
         :raises exceptions.TogglNotAllowedException: When action (create/update) is not allowed.
         """
         if not self._can_update and self.id is not None:
-            raise exceptions.TogglNotAllowedException('Updating this entity is not allowed!')
+            raise exceptions.TogglNotAllowedException("Updating this entity is not allowed!")
 
         if not self._can_create and self.id is None:
-            raise exceptions.TogglNotAllowedException('Creating this entity is not allowed!')
+            raise exceptions.TogglNotAllowedException("Creating this entity is not allowed!")
 
         config = config or self._config
 
         self.validate()
 
         if self.id is not None:  # Update
-            utils.toggl('/{}/{}'.format(self.get_url(), self.id), 'put', self.json(update=True), config=config)
+            utils.toggl("/{}/{}".format(self.get_url(), self.id), "put", self.json(update=True), config=config)
             self.__change_dict__ = {}  # Reset tracking changes
         else:  # Create
-            data = utils.toggl('/{}'.format(self.get_url()), 'post', self.json(), config=config)
-            self.id = data['id']  # Store the returned ID
+            data = utils.toggl("/{}".format(self.get_url()), "post", self.json(), config=config)
+            self.id = data["id"]  # Store the returned ID
 
     def delete(self, config=None):  # type: (utils.Config) -> None
         """
@@ -498,12 +510,12 @@ class TogglEntity(metaclass=TogglEntityMeta):
         :raises exceptions.TogglNotAllowedException: When action is not allowed.
         """
         if not self._can_delete:
-            raise exceptions.TogglNotAllowedException('Deleting this entity is not allowed!')
+            raise exceptions.TogglNotAllowedException("Deleting this entity is not allowed!")
 
         if not self.id:
-            raise exceptions.TogglException('This instance has not been saved yet!')
+            raise exceptions.TogglException("This instance has not been saved yet!")
 
-        utils.toggl('/{}/{}'.format(self.get_url(), self.id), 'delete', config=config or self._config)
+        utils.toggl("/{}/{}".format(self.get_url(), self.id), "delete", config=config or self._config)
         self.id = None  # Invalidate the object, so when save() is called after delete a new object is created
 
     def json(self, update=False):  # type: (bool) -> str
@@ -536,6 +548,7 @@ class TogglEntity(metaclass=TogglEntityMeta):
         :param changes_only: If True, the returned dict contains only changes to the instance since last call of save() method.
         """
         from .models import WorkspacedEntity
+
         workspace = self.workspace if isinstance(self, WorkspacedEntity) else self
         allow_premium = getattr(workspace, "premium", False)
 
@@ -570,7 +583,7 @@ class TogglEntity(metaclass=TogglEntityMeta):
             return False
 
         if self.id is None or other.id is None:
-            raise RuntimeError('One of the instances was not yet saved! We can\'t compere unsaved instances!')
+            raise RuntimeError("One of the instances was not yet saved! We can't compere unsaved instances!")
 
         return self.id == other.id
 
@@ -583,16 +596,16 @@ class TogglEntity(metaclass=TogglEntityMeta):
         return new_instance
 
     def __str__(self):  # type: () -> str
-        return '{} (#{})'.format(getattr(self, 'name', None) or self.__class__.__name__, self.id)
+        return "{} (#{})".format(getattr(self, "name", None) or self.__class__.__name__, self.id)
 
     @classmethod
     def get_name(cls, verbose=False):  # type: (bool) -> str
         name = cls.__name__
-        name = re.sub('(.)([A-Z][a-z]+)', r'\1_\2', name)
-        name = re.sub('([a-z0-9])([A-Z])', r'\1_\2', name).lower()
+        name = re.sub("(.)([A-Z][a-z]+)", r"\1_\2", name)
+        name = re.sub("([a-z0-9])([A-Z])", r"\1_\2", name).lower()
 
         if verbose:
-            return name.replace('_', ' ').capitalize()
+            return name.replace("_", " ").capitalize()
 
         return name
 
@@ -610,7 +623,7 @@ class TogglEntity(metaclass=TogglEntityMeta):
         Method which takes kwargs as dict representing the Entity's data and return actuall instance of the Entity.
         """
         try:
-            kwargs.pop('at')
+            kwargs.pop("at")
         except KeyError:
             pass
 

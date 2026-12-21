@@ -1,8 +1,6 @@
 import logging
 import os
-import pathlib
 import re
-import typing
 from collections.abc import Iterable
 
 import click
@@ -13,35 +11,44 @@ from prettytable import PrettyTable
 from tgl.api import base
 from tgl.cli.themes import themes
 
-logger = logging.getLogger('tgl.cli')
+logger = logging.getLogger("tgl.cli")
 
 
-def entity_listing(cls, fields=('id', 'name',), obj=None):  # type: (typing.Union[typing.Sequence, base.Entity], typing.Sequence, dict) -> None
-    config = obj.get('config')
-    workspace = obj.get('workspace')
+def entity_listing(
+    cls,
+    fields=(
+        "id",
+        "name",
+    ),
+    obj=None,
+):  # type: (typing.Union[typing.Sequence, base.Entity], typing.Sequence, dict) -> None
+    config = obj.get("config")
+    workspace = obj.get("workspace")
     theme = themes.get(config.theme)
 
     entities = cls if isinstance(cls, Iterable) else cls.objects.all(config=config, workspace=workspace)
     if not entities:
-        click.echo('No entries were found!')
+        click.echo("No entries were found!")
         exit(0)
 
-    if obj.get('simple'):
-        if obj.get('header'):
-            click.echo('\t'.join([click.style(field.capitalize(), **theme.header) for field in fields]))
+    if obj.get("simple"):
+        if obj.get("header"):
+            click.echo("\t".join([click.style(field.capitalize(), **theme.header) for field in fields]))
 
         for entity in entities:
-            click.echo('\t'.join([str(entity.__fields__[field].format(getattr(entity, field, ''))) for field in fields]))
+            click.echo(
+                "\t".join([str(entity.__fields__[field].format(getattr(entity, field, ""))) for field in fields])
+            )
         return
 
     table = PrettyTable()
     table.field_names = [click.style(field.capitalize(), **theme.header) for field in fields]
-    table.header = obj.get('header')
+    table.header = obj.get("header")
     table.border = False
-    table.align = 'l'
+    table.align = "l"
 
     for entity in entities:
-        table.add_row([str(entity.__fields__[field].format(getattr(entity, field, ''))) for field in fields])
+        table.add_row([str(entity.__fields__[field].format(getattr(entity, field, ""))) for field in fields])
 
     click.echo(table)
 
@@ -57,7 +64,7 @@ def get_entity(cls, org_spec, field_lookup, multiple=False, workspace=None, conf
         conditions = {field: spec}
 
         if workspace is not None:
-            conditions['workspace'] = workspace
+            conditions["workspace"] = workspace
 
         if multiple:
             entities = cls.objects.filter(config=config, **conditions)
@@ -71,76 +78,108 @@ def get_entity(cls, org_spec, field_lookup, multiple=False, workspace=None, conf
     return [] if multiple else None
 
 
-def entity_detail(cls, spec, field_lookup=('id', 'name',), primary_field='name', obj=None):
-    config = obj.get('config')
-    workspace = obj.get('workspace')
+def entity_detail(
+    cls,
+    spec,
+    field_lookup=(
+        "id",
+        "name",
+    ),
+    primary_field="name",
+    obj=None,
+):
+    config = obj.get("config")
+    workspace = obj.get("workspace")
     theme = themes.get(config.theme)
 
     entity = spec if isinstance(spec, cls) else get_entity(cls, spec, field_lookup, workspace=workspace, config=config)
 
     if entity is None:
-        click.echo('{} not found!'.format(cls.get_name(verbose=True)), color=theme.error_color)
+        click.echo("{} not found!".format(cls.get_name(verbose=True)), color=theme.error_color)
         exit(44)
 
     entity_dict = {}
     for field in entity.__fields__.values():
         if field.read:
-            entity_dict[field.name] = field.format(getattr(entity, field.name, ''))
+            entity_dict[field.name] = field.format(getattr(entity, field.name, ""))
 
     del entity_dict[primary_field]
-    del entity_dict['id']
+    del entity_dict["id"]
 
-    entity_string = ''
+    entity_string = ""
     for key, value in sorted(entity_dict.items()):
-        if obj.get('header'):
-            entity_string += '\n{}: {}'.format(
-                click.style(key.replace('_', ' ').capitalize(), **theme.header),
-                '' if value is None else value
+        if obj.get("header"):
+            entity_string += "\n{}: {}".format(
+                click.style(key.replace("_", " ").capitalize(), **theme.header), "" if value is None else value
             )
         else:
-            entity_string += '\n' + str(value)
+            entity_string += "\n" + str(value)
 
-    click.echo("""{} {}
+    click.echo(
+        """{} {}
 {}""".format(
-        click.style(getattr(entity, primary_field, ''), **theme.title),
-        click.style('#' + str(entity.id),  **theme.title_id),
-        entity_string[1:]))
+            click.style(getattr(entity, primary_field, ""), **theme.title),
+            click.style("#" + str(entity.id), **theme.title_id),
+            entity_string[1:],
+        )
+    )
 
 
-def entity_remove(cls, spec, field_lookup=('id', 'name',), obj=None):
-    config = obj.get('config')
-    workspace = obj.get('workspace')
+def entity_remove(
+    cls,
+    spec,
+    field_lookup=(
+        "id",
+        "name",
+    ),
+    obj=None,
+):
+    config = obj.get("config")
+    workspace = obj.get("workspace")
     theme = themes.get(config.theme)
 
     entities = get_entity(cls, spec, field_lookup, multiple=True, workspace=workspace, config=config)
 
     if not entities:
-        click.echo('{} not found!'.format(cls.get_name(verbose=True)), color=theme.error_color)
+        click.echo("{} not found!".format(cls.get_name(verbose=True)), color=theme.error_color)
         exit(44)
     elif len(entities) == 1:
         entity = entities[0]
         entity.delete()
-        click.echo('{} successfully deleted!'.format(cls.get_name(verbose=True)))
+        click.echo("{} successfully deleted!".format(cls.get_name(verbose=True)))
     else:
-        click.secho('Your SPEC resulted in {} following entries:'.format(len(entities)), fg=theme.error_color)
+        click.secho("Your SPEC resulted in {} following entries:".format(len(entities)), fg=theme.error_color)
         entity_listing(entities, field_lookup, obj=obj)
-        click.confirm('Do you really want to to delete all of these entries?', abort=True)
+        click.confirm("Do you really want to to delete all of these entries?", abort=True)
 
         for entity in entities:
             entity.delete()
 
-        click.echo('Successfully deleted {} entries'.format(len(entities)))
+        click.echo("Successfully deleted {} entries".format(len(entities)))
 
 
-def entity_update(cls, spec, field_lookup=('id', 'name',), obj=None, **kwargs):
-    config = obj.get('config')
-    workspace = obj.get('workspace')
+def entity_update(
+    cls,
+    spec,
+    field_lookup=(
+        "id",
+        "name",
+    ),
+    obj=None,
+    **kwargs,
+):
+    config = obj.get("config")
+    workspace = obj.get("workspace")
     theme = themes.get(config.theme)
 
-    entity = spec if isinstance(spec, base.TogglEntity) else get_entity(cls, spec, field_lookup, workspace=workspace, config=config)
+    entity = (
+        spec
+        if isinstance(spec, base.TogglEntity)
+        else get_entity(cls, spec, field_lookup, workspace=workspace, config=config)
+    )
 
     if entity is None:
-        click.echo('{} not found!'.format(cls.get_name(verbose=True)), color=theme.error_color)
+        click.echo("{} not found!".format(cls.get_name(verbose=True)), color=theme.error_color)
         exit(44)
 
     updated = False
@@ -150,23 +189,24 @@ def entity_update(cls, spec, field_lookup=('id', 'name',), obj=None, **kwargs):
             setattr(entity, key, value)
 
     if not updated:
-        click.echo('Nothing to update for {}!'.format(cls.get_name(verbose=True)))
+        click.echo("Nothing to update for {}!".format(cls.get_name(verbose=True)))
         exit(0)
 
     entity.save()
 
-    click.echo('{} successfully updated!'.format(cls.get_name(verbose=True)))
+    click.echo("{} successfully updated!".format(cls.get_name(verbose=True)))
 
 
 def notify(title, text):
-    """ this function will only work on OSX and needs to be extended for other OS
+    """this function will only work on OSX and needs to be extended for other OS
     @title string for notification title
-    @text string for notification content """
+    @text string for notification content"""
     notification = Notify()
     notification.title = title
     notification.message = text
-    notification.icon = os.path.join(os.path.dirname(__file__), '..', 'assets', 'icon.png')
+    notification.icon = os.path.join(os.path.dirname(__file__), "..", "assets", "icon.png")
     notification.send()
+
 
 """
 Supported units: d = days, h = hours, m = minutes, s = seconds.
@@ -181,13 +221,13 @@ Examples of successful matches:
 
 TODO: The regex should validate that no duplicates of units are in the string (example: '10h 5h' should not match)
 """
-DURATION_SYNTAX_REGEX = r'(?:(\d+)(d|h|m|s)(?!.*\2)\s?)+?'
+DURATION_SYNTAX_REGEX = r"(?:(\d+)(d|h|m|s)(?!.*\2)\s?)+?"
 
 DURATION_MAPPING = {
-    'd': 'days',
-    'h': 'hours',
-    'm': 'minutes',
-    's': 'seconds',
+    "d": "days",
+    "h": "hours",
+    "m": "minutes",
+    "s": "seconds",
 }
 
 
@@ -210,4 +250,4 @@ def format_duration(duration):
     if isinstance(duration, int):
         duration = pendulum.duration(seconds=duration)
 
-    return '{}:{:02d}:{:02d}'.format(duration.in_hours(), duration.minutes, duration.remaining_seconds)
+    return "{}:{:02d}:{:02d}".format(duration.in_hours(), duration.minutes, duration.remaining_seconds)

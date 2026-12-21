@@ -11,7 +11,6 @@ module_config = None
 
 
 class TogglFactory(factory.Factory):
-
     @classmethod
     def _build(cls, model_class, config=None, *args, **kwargs):
         config = module_config or config or helpers.get_config()
@@ -28,15 +27,15 @@ class ClientFactory(TogglFactory):
     class Meta:
         model = api.Client
 
-    name = factory.Faker('name')
-    notes = factory.Faker('sentence')
+    name = factory.Faker("name")
+    notes = factory.Faker("sentence")
 
 
 class ProjectFactory(TogglFactory):
     class Meta:
         model = api.Project
 
-    name = factory.Faker('name')
+    name = factory.Faker("name")
     # client = factory.SubFactory(ClientFactory)
     active = True
     is_private = True
@@ -46,18 +45,18 @@ class TaskFactory(TogglFactory):
     class Meta:
         model = api.Task
 
-    name = factory.Faker('sentence')
+    name = factory.Faker("sentence")
     project = factory.SubFactory(ProjectFactory)
-    estimated_seconds = factory.Faker('pydecimal', positive=True)
+    estimated_seconds = factory.Faker("pydecimal", positive=True)
 
 
 class TimeEntryFactory(TogglFactory):
     class Meta:
         model = api.TimeEntry
 
-    description = factory.Faker('sentence')
+    description = factory.Faker("sentence")
     # project = factory.SubFactory(ProjectFactory)
-    start = factory.Faker('past_datetime', start_date='-9d')
+    start = factory.Faker("past_datetime", start_date="-9d")
 
     @factory.lazy_attribute
     def stop(self):
@@ -73,4 +72,4 @@ class TagFactory(TogglFactory):
     class Meta:
         model = api.Tag
 
-    name = factory.Faker('name')
+    name = factory.Faker("name")

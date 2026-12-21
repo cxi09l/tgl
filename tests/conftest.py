@@ -7,10 +7,10 @@ def pytest_collection_modifyitems(items):
         if item.fspath is None:
             continue
 
-        if 'integration' in str(item.fspath):
+        if "integration" in str(item.fspath):
             item.add_marker(pytest.mark.integration)
 
-        if 'unit' in str(item.fspath):
+        if "unit" in str(item.fspath):
             item.add_marker(pytest.mark.unit)
 
 
@@ -18,10 +18,13 @@ def pytest_collection_modifyitems(items):
 def set_default_config(session_mocker):
     from tgl.utils import config
 
-    session_mocker.patch.object(config.IniConfigMixin, 'DEFAULT_CONFIG_PATH',
-                                new_callable=session_mocker.PropertyMock(
-                                    return_value=str(Path(__file__).parent / 'configs' / 'non-premium.config')
-                                ))
+    session_mocker.patch.object(
+        config.IniConfigMixin,
+        "DEFAULT_CONFIG_PATH",
+        new_callable=session_mocker.PropertyMock(
+            return_value=str(Path(__file__).parent / "configs" / "non-premium.config")
+        ),
+    )
     print(config.IniConfigMixin.DEFAULT_CONFIG_PATH)
 
     yield

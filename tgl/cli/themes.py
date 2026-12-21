@@ -6,43 +6,39 @@ https://click.palletsprojects.com/en/7.x/api/#click.style
 
 
 class PlainTheme:
-    code = 'plain'
-    name = 'Plain theme'
+    code = "plain"
+    name = "Plain theme"
 
     title = {}
     title_id = {}
     header = {}
     success = {}
 
-    error_color = 'red'
+    error_color = "red"
 
 
 class LightTheme:
-    code = 'light'
-    name = 'Light theme'
+    code = "light"
+    name = "Light theme"
 
-    title = {'fg': 'green'}
-    title_id = {'fg': 'green', 'dim': 1}
-    header = {'fg': 'bright_black', 'dim': 1}
-    success = {'fg': 'green'}
+    title = {"fg": "green"}
+    title_id = {"fg": "green", "dim": 1}
+    header = {"fg": "bright_black", "dim": 1}
+    success = {"fg": "green"}
 
-    error_color = 'red'
+    error_color = "red"
 
 
 class DarkTheme:
-    code = 'dark'
-    name = 'Dark theme'
+    code = "dark"
+    name = "Dark theme"
 
-    title = {'fg': 'green'}
-    title_id = {'fg': 'green', 'dim': 1}
-    header = {'fg': 'white', 'dim': 1}
-    success = {'fg': 'green'}
+    title = {"fg": "green"}
+    title_id = {"fg": "green", "dim": 1}
+    header = {"fg": "white", "dim": 1}
+    success = {"fg": "green"}
 
-    error_color = 'red'
+    error_color = "red"
 
 
-themes = {
-    'dark': DarkTheme,
-    'light': LightTheme,
-    'plain': PlainTheme
-}
+themes = {"dark": DarkTheme, "light": LightTheme, "plain": PlainTheme}

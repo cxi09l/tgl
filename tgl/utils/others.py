@@ -9,7 +9,7 @@ import requests
 from tgl.utils.config import Config
 from tgl import exceptions
 
-logger = logging.getLogger('tgl.utils')
+logger = logging.getLogger("tgl.utils")
 
 
 class SubCommandsGroup(click.Group):
@@ -18,7 +18,7 @@ class SubCommandsGroup(click.Group):
     are then displayed in help as 'Sub-Commands'.
     """
 
-    SUB_COMMANDS_SECTION_TITLE = 'Sub-Commands'
+    SUB_COMMANDS_SECTION_TITLE = "Sub-Commands"
 
     def __init__(self, *args, **kwargs):
         self.subcommands = {}
@@ -41,7 +41,7 @@ class SubCommandsGroup(click.Group):
             if cmd is None:
                 continue
 
-            subcommand_help = cmd.short_help or ''
+            subcommand_help = cmd.short_help or ""
             rows.append((subcommand, subcommand_help))
 
         if rows:
@@ -56,9 +56,7 @@ class SubCommandsGroup(click.Group):
         return sorted(self.subcommands)
 
     def list_commands(self, ctx):
-        return sorted(
-            {k: v for k, v in self.commands.items() if k not in self.subcommands}
-        )
+        return sorted({k: v for k, v in self.commands.items() if k not in self.subcommands})
 
 
 # ----------------------------------------------------------------------------
@@ -87,7 +85,7 @@ def convert_credentials_to_api_token(username, password):
     config.password = password
 
     data = toggl("/me", "get", config=config)
-    return data['api_token']
+    return data["api_token"]
 
 
 def handle_error(response):
@@ -99,42 +97,38 @@ def handle_error(response):
 
     if response.status_code == 403:
         raise exceptions.TogglAuthenticationException(
-            response.status_code, response.text,
-            "Authentication credentials are not correct."
+            response.status_code, response.text, "Authentication credentials are not correct."
         )
 
     if response.status_code == 429:
         raise exceptions.TogglThrottlingException(
-            response.status_code, response.text,
-            "Toggl's API refused your request for throttling reasons."
+            response.status_code, response.text, "Toggl's API refused your request for throttling reasons."
         )
 
     if response.status_code == 404:
-        raise exceptions.TogglNotFoundException(
-            response.status_code, response.text,
-            "Requested resource not found."
-        )
+        raise exceptions.TogglNotFoundException(response.status_code, response.text, "Requested resource not found.")
 
     if 500 <= response.status_code < 600:
-        raise exceptions.TogglServerException(response.status_code, response.text,
-                                              'Toggl\'s API is currently unavailable!')
+        raise exceptions.TogglServerException(
+            response.status_code, response.text, "Toggl's API is currently unavailable!"
+        )
 
     raise exceptions.TogglApiException(
-        response.status_code, response.text,
-        "Toggl's API server returned {} code with message: {}"
-            .format(response.status_code, response.text)
+        response.status_code,
+        response.text,
+        "Toggl's API server returned {} code with message: {}".format(response.status_code, response.text),
     )
 
 
 def _toggl_request(url, method, data, headers, auth):
-    logger.info('Sending {} to \'{}\' data: {}'.format(method.upper(), url, json.dumps(data)))
-    if method == 'delete':
+    logger.info("Sending {} to '{}' data: {}".format(method.upper(), url, json.dumps(data)))
+    if method == "delete":
         response = requests.delete(url, auth=auth, data=data, headers=headers)
-    elif method == 'get':
+    elif method == "get":
         response = requests.get(url, auth=auth, data=data, headers=headers)
-    elif method == 'post':
+    elif method == "post":
         response = requests.post(url, auth=auth, data=data, headers=headers)
-    elif method == 'put':
+    elif method == "put":
         response = requests.put(url, auth=auth, data=data, headers=headers)
     else:
         raise NotImplementedError('HTTP method "{}" not implemented.'.format(method))
@@ -152,7 +146,7 @@ def toggl(url, method, data=None, headers=None, config=None, address=None):
     from ..app import TOGGL_URL
 
     if headers is None:
-        headers = {'content-type': 'application/json'}
+        headers = {"content-type": "application/json"}
 
     if config is None:
         config = Config.factory()
@@ -167,10 +161,10 @@ def toggl(url, method, data=None, headers=None, config=None, address=None):
         max_backoff = 5  # Maximum backoff duration in seconds
         for _ in range(tries):
             try:
-                logger.debug('Default workspace: {}'.format(config._default_workspace))
+                logger.debug("Default workspace: {}".format(config._default_workspace))
                 response = _toggl_request(url, method, data, headers, config.get_auth())
                 response_json = response.json() if response.text else None
-                logger.debug('Response {}:\n{}'.format(response.status_code, pformat(response_json)))
+                logger.debug("Response {}:\n{}".format(response.status_code, pformat(response_json)))
                 return response_json
             except (exceptions.TogglThrottlingException, requests.exceptions.ConnectionError) as e:
                 sleep(backoff)  # Exponentially increase the backoff duration

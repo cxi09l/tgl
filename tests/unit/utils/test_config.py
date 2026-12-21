@@ -7,4 +7,3 @@ class TestIniConfigMixin:
 
         assert ini.is_loaded is False
         assert ini._config_path is None
-

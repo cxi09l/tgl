@@ -11,5 +11,6 @@ def main(args=None):
     """Main entry point for the tgl application."""
     cli.entrypoint(args or sys.argv[1:])
 
+
 if __name__ == "__main__":
     main()

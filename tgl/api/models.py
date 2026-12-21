@@ -12,7 +12,7 @@ import pendulum
 from tgl.api import base, fields
 from tgl import utils, exceptions
 
-logger = logging.getLogger('tgl.api.models')
+logger = logging.getLogger("tgl.api.models")
 
 
 class OrganizationToggleSet(base.TogglSet):
@@ -21,13 +21,14 @@ class OrganizationToggleSet(base.TogglSet):
     """
 
     def build_detail_url(self, eid, config, conditions):  # type: (int, utils.Config, typing.Dict) -> str
-        return '/{}/{}'.format(self.entity_endpoints_name, eid)
+        return "/{}/{}".format(self.entity_endpoints_name, eid)
 
 
 class InvitationResult(TypedDict):
     """
     API result for creating new invitations
     """
+
     email: str
     invitation_id: int
     invite_url: str
@@ -136,15 +137,15 @@ class Organization(base.TogglEntity):
         """
         for email in emails:
             if not validate_email(email):
-                raise exceptions.TogglValidationException(f'Supplied email \'{email}\' is not valid email!')
+                raise exceptions.TogglValidationException(f"Supplied email '{email}' is not valid email!")
 
-        workspace_invite_data = {'workspace_id': workspace.id, 'admin': admin}
+        workspace_invite_data = {"workspace_id": workspace.id, "admin": admin}
         if role:
-            workspace_invite_data['role'] = role
-        json_data = json.dumps({'emails': emails, 'workspaces': [workspace_invite_data]})
+            workspace_invite_data["role"] = role
+        json_data = json.dumps({"emails": emails, "workspaces": [workspace_invite_data]})
 
         result = utils.toggl("/organizations/{}/invitations".format(self.id), "post", json_data, config=self._config)
-        return [InvitationResult(**invite) for invite in result['data']]
+        return [InvitationResult(**invite) for invite in result["data"]]
 
 
 class WorkspaceToggleSet(base.TogglSet):
@@ -153,7 +154,7 @@ class WorkspaceToggleSet(base.TogglSet):
     """
 
     def build_detail_url(self, eid, config, conditions):  # type: (int, utils.Config, typing.Dict) -> str
-        return '/{}/{}'.format(self.entity_endpoints_name, eid)
+        return "/{}/{}".format(self.entity_endpoints_name, eid)
 
 
 # Workspace entity
@@ -197,7 +198,7 @@ class Workspace(base.TogglEntity):
     Whether only the admins can see team dashboard or everybody
     """
 
-    organization = fields.MappingField(Organization, 'organization_id')  # type: Organization
+    organization = fields.MappingField(Organization, "organization_id")  # type: Organization
 
     rounding = fields.IntegerField()
     """
@@ -250,28 +251,29 @@ class WorkspacedEntity(base.TogglEntity):
     Abstract entity which has linked Workspace
     """
 
-    workspace = fields.MappingField(Workspace, 'workspace_id', write=False,
-                                               default=lambda config: config.default_workspace) # type: Workspace
+    workspace = fields.MappingField(
+        Workspace, "workspace_id", write=False, default=lambda config: config.default_workspace
+    )  # type: Workspace
     """
     Workspace to which the resource is linked to.
     """
 
     def get_url(self):  # type: () -> str
-        return f'workspaces/{self.workspace.id}/{self.get_endpoints_name()}'
+        return f"workspaces/{self.workspace.id}/{self.get_endpoints_name()}"
+
 
 class OldWorkspacedEntity(base.TogglEntity):
     """
     Abstract entity which has linked Workspace
     """
 
-    workspace = fields.MappingField(Workspace, 'wid', write=False,
-                                               default=lambda config: config.default_workspace) # type: Workspace
+    workspace = fields.MappingField(Workspace, "wid", write=False, default=lambda config: config.default_workspace)  # type: Workspace
     """
     Workspace to which the resource is linked to.
     """
 
     def get_url(self):  # type: () -> str
-        return f'workspaces/{self.workspace.id}/{self.get_endpoints_name()}'
+        return f"workspaces/{self.workspace.id}/{self.get_endpoints_name()}"
 
 
 # Premium Entity
@@ -282,7 +284,9 @@ class PremiumEntity(WorkspacedEntity):
 
     def save(self, config=None):  # type: (utils.Config) -> None
         if not self.workspace.premium:
-            raise exceptions.TogglPremiumException(f'The entity {self.get_name(verbose=True)} requires to be associated with Premium workspace!')
+            raise exceptions.TogglPremiumException(
+                f"The entity {self.get_name(verbose=True)} requires to be associated with Premium workspace!"
+            )
 
         super().save(config)
 
@@ -305,7 +309,6 @@ class Client(OldWorkspacedEntity):
     notes = fields.StringField()
 
 
-
 class Project(WorkspacedEntity):
     """
     Project entity
@@ -318,7 +321,7 @@ class Project(WorkspacedEntity):
     Name of the project. (Required)
     """
 
-    client = fields.MappingField(Client, 'client_id')
+    client = fields.MappingField(Client, "client_id")
     """
     Client associated to the project.
     """
@@ -367,7 +370,7 @@ class Project(WorkspacedEntity):
     (Available only for Premium workspaces)
     """
 
-    def add_user(self, user, manager=False, rate=None) :  # type: (User, bool, typing.Optional[float]) -> ProjectUser
+    def add_user(self, user, manager=False, rate=None):  # type: (User, bool, typing.Optional[float]) -> ProjectUser
         """
         Add new user to a project.
 
@@ -383,12 +386,11 @@ class Project(WorkspacedEntity):
 
 
 class UserSet(base.WorkspacedTogglSet):
-
     def current_user(self, config=None):  # type: (utils.Config) -> 'User'
         """
         Fetches details about the current user.
         """
-        fetched_entity = utils.toggl('/me', 'get', config=config)
+        fetched_entity = utils.toggl("/me", "get", config=config)
         return self.entity_cls.deserialize(config=config, **fetched_entity)
 
 
@@ -416,7 +418,7 @@ class User(WorkspacedEntity):
     openid_email = fields.StringField()
     openid_enabled = fields.BooleanField()
 
-    default_workspace = fields.MappingField(Workspace, 'default_workspace_id')  # type: Workspace
+    default_workspace = fields.MappingField(Workspace, "default_workspace_id")  # type: Workspace
     """
     Default workspace for calls that does not specify Workspace.
 
@@ -433,15 +435,17 @@ class User(WorkspacedEntity):
     Full name of the user.
     """
 
-    beginning_of_week = fields.ChoiceField({
-        '0': 'Sunday',
-        '1': 'Monday',
-        '2': 'Tuesday',
-        '3': 'Wednesday',
-        '4': 'Thursday',
-        '5': 'Friday',
-        '6': 'Saturday'
-    })
+    beginning_of_week = fields.ChoiceField(
+        {
+            "0": "Sunday",
+            "1": "Monday",
+            "2": "Tuesday",
+            "3": "Wednesday",
+            "4": "Thursday",
+            "5": "Friday",
+            "6": "Saturday",
+        }
+    )
     """
     Defines which day is the first day of week for the user.
     """
@@ -466,8 +470,7 @@ class User(WorkspacedEntity):
     objects = UserSet()
 
     @classmethod
-    def signup(cls, email, password, timezone=None, created_with='tgl',
-               config=None):  # type: (str, str, str, str, utils.Config) -> User
+    def signup(cls, email, password, timezone=None, created_with="tgl", config=None):  # type: (str, str, str, str, utils.Config) -> User
         """
         Creates brand new user. After creation confirmation email is sent to him.
 
@@ -485,14 +488,11 @@ class User(WorkspacedEntity):
             timezone = config.timezone
 
         if not validate_email(email):
-            raise exceptions.TogglValidationException('Supplied email \'{}\' is not valid email!'.format(email))
+            raise exceptions.TogglValidationException("Supplied email '{}' is not valid email!".format(email))
 
-        user_json = json.dumps({'user': {
-            'email': email,
-            'password': password,
-            'timezone': timezone,
-            'created_with': created_with
-        }})
+        user_json = json.dumps(
+            {"user": {"email": email, "password": password, "timezone": timezone, "created_with": created_with}}
+        )
         data = utils.toggl("/signup", "post", user_json, config=config)
         return cls.deserialize(config=config, **data)
 
@@ -503,7 +503,7 @@ class User(WorkspacedEntity):
         return workspace_user.admin
 
     def __str__(self):
-        return '{} (#{})'.format(self.fullname, self.id)
+        return "{} (#{})".format(self.fullname, self.id)
 
 
 class WorkspaceUser(WorkspacedEntity):
@@ -533,13 +533,13 @@ class WorkspaceUser(WorkspacedEntity):
     Weather user has admin privilege in the Workspace.
     """
 
-    user = fields.MappingField(User, 'uid', write=False)
+    user = fields.MappingField(User, "uid", write=False)
     """
     User's instance
     """
 
     def __str__(self):
-        return '{} (#{})'.format(self.email, self.id)
+        return "{} (#{})".format(self.email, self.id)
 
 
 class ProjectUser(WorkspacedEntity):
@@ -565,18 +565,18 @@ class ProjectUser(WorkspacedEntity):
     Admin rights for this project
     """
 
-    project = fields.MappingField(Project, 'project_id', write=False)
+    project = fields.MappingField(Project, "project_id", write=False)
     """
     Project to which the User is assigned.
     """
 
-    user = fields.MappingField(User, 'user_id', write=False)
+    user = fields.MappingField(User, "user_id", write=False)
     """
     User which is linked to Project.
     """
 
     def __str__(self):
-        return '{}/{} (#{})'.format(self.project.name, self.user.email, self.id)
+        return "{}/{} (#{})".format(self.project.name, self.user.email, self.id)
 
 
 class Task(PremiumEntity):
@@ -593,12 +593,12 @@ class Task(PremiumEntity):
     Name of task
     """
 
-    project = fields.MappingField(Project, 'pid', required=True)
+    project = fields.MappingField(Project, "pid", required=True)
     """
     Project to which the Task is linked to.
     """
 
-    user = fields.MappingField(User, 'uid')
+    user = fields.MappingField(User, "uid")
     """
     User to which the Task is assigned to.
     """
@@ -641,19 +641,20 @@ class TimeEntryDateTimeField(fields.DateTimeField):
     Special extension of DateTimeField which handles better way of formatting the datetime for CLI use-case.
     """
 
-    def format(self, value, config=None, instance=None, display_running=False,
-               only_time_for_same_day=None):
+    def format(self, value, config=None, instance=None, display_running=False, only_time_for_same_day=None):
         if not display_running and not only_time_for_same_day:
             return super().format(value, config)
 
         if value is None and display_running:
-            return 'running'
+            return "running"
 
         if instance is not None and only_time_for_same_day:
             config = config or utils.Config.factory()
 
-            if value.in_timezone(config.timezone).to_date_string() == only_time_for_same_day.in_timezone(
-                config.timezone).to_date_string():
+            if (
+                value.in_timezone(config.timezone).to_date_string()
+                == only_time_for_same_day.in_timezone(config.timezone).to_date_string()
+            ):
                 return value.in_timezone(config.timezone).format(config.time_format)
 
         return super().format(value, config)
@@ -705,7 +706,7 @@ def format_duration(value, config=None):  # type: (int, utils.Config) -> str
     minutes = (value - hours * 3600) // 60
     seconds = (value - hours * 3600 - minutes * 60) % 60
 
-    return '{}:{:02d}:{:02d}'.format(hours, minutes, seconds)
+    return "{}:{:02d}:{:02d}".format(hours, minutes, seconds)
 
 
 datetime_type = typing.Union[datetime.datetime, pendulum.DateTime]
@@ -718,29 +719,29 @@ class TimeEntrySet(base.WorkspacedTogglSet):
     """
 
     def build_list_url(self, caller, config, conditions):  # type: (str, utils.Config, typing.Dict) -> str
-        url = '/me/{}'.format(self.entity_endpoints_name)
+        url = "/me/{}".format(self.entity_endpoints_name)
 
-        if caller == 'filter':
-            start = conditions.pop('start', None)
-            stop = conditions.pop('stop', None)
+        if caller == "filter":
+            start = conditions.pop("start", None)
+            stop = conditions.pop("stop", None)
 
             if start is not None or stop is not None:
-                url += '?'
+                url += "?"
 
             if start is not None:
-                url += 'start_date={}&'.format(quote_plus(start.isoformat()))
+                url += "start_date={}&".format(quote_plus(start.isoformat()))
 
             if stop is not None:
-                url += 'end_date={}&'.format(quote_plus(stop.isoformat()))
+                url += "end_date={}&".format(quote_plus(stop.isoformat()))
 
         return url
 
     def build_detail_url(self, eid, config, conditions):  # type: (int, utils.Config, typing.Dict) -> str
-        return '/me/{}/{}'.format(self.entity_endpoints_name, eid)
+        return "/me/{}/{}".format(self.entity_endpoints_name, eid)
 
     def _fetch_all(self, url, order, config):  # type: (str, str, utils.Config) -> typing.List[base.Entity]
         output = super()._fetch_all(url, order, config)
-        output.sort(key=lambda e: e.start, reverse=(order == 'desc'))
+        output.sort(key=lambda e: e.start, reverse=(order == "desc"))
         return output
 
     def current(self, config=None):  # type: (utils.Config) -> typing.Optional[TimeEntry]
@@ -751,7 +752,7 @@ class TimeEntrySet(base.WorkspacedTogglSet):
         :return:
         """
         config = config or utils.Config.factory()
-        fetched_entity = utils.toggl('/me/time_entries/current', 'get', config=config)
+        fetched_entity = utils.toggl("/me/time_entries/current", "get", config=config)
 
         if fetched_entity is None:
             return None
@@ -759,32 +760,32 @@ class TimeEntrySet(base.WorkspacedTogglSet):
         return self.entity_cls.deserialize(config=config, **fetched_entity)
 
     def _build_reports_url(self, start, stop, page, wid):
-        url = '/details?user_agent=tgl&workspace_id={}&page={}'.format(wid, page)
+        url = "/details?user_agent=tgl&workspace_id={}&page={}".format(wid, page)
 
         if start is not None:
-            url += '&since={}'.format(quote_plus(start.isoformat()))
+            url += "&since={}".format(quote_plus(start.isoformat()))
 
         if stop is not None:
-            url += '&until={}'.format(quote_plus(stop.isoformat()))
+            url += "&until={}".format(quote_plus(stop.isoformat()))
 
         return url
 
     def _should_fetch_more(self, page, returned):  # type: (int, typing.Dict) -> bool
-        return page * returned['per_page'] < returned['total_count']
+        return page * returned["per_page"] < returned["total_count"]
 
     def _deserialize_from_reports(self, config, entity_dict, wid):
         entity = {
-            'id': entity_dict['id'],
-            'start': entity_dict['start'],
-            'stop': entity_dict['end'],
-            'duration': entity_dict['dur'] / 1000,
-            'description': entity_dict['description'],
-            'tags': entity_dict['tags'],
-            'pid': entity_dict['pid'],
-            'tid': entity_dict['tid'],
-            'uid': entity_dict['uid'],
-            'wid': wid,
-            'billable': entity_dict['billable'],
+            "id": entity_dict["id"],
+            "start": entity_dict["start"],
+            "stop": entity_dict["end"],
+            "duration": entity_dict["dur"] / 1000,
+            "description": entity_dict["description"],
+            "tags": entity_dict["tags"],
+            "pid": entity_dict["pid"],
+            "tid": entity_dict["tid"],
+            "uid": entity_dict["uid"],
+            "wid": wid,
+            "billable": entity_dict["billable"],
         }
 
         return self.entity_cls.deserialize(config=config, **entity)
@@ -820,12 +821,12 @@ class TimeEntrySet(base.WorkspacedTogglSet):
 
         while True:
             url = self._build_reports_url(start, stop, page, wid)
-            returned = utils.toggl(url, 'get', config=config, address=app.REPORTS_URL)
+            returned = utils.toggl(url, "get", config=config, address=app.REPORTS_URL)
 
-            if not returned.get('data'):
+            if not returned.get("data"):
                 return
 
-            for entity in returned.get('data'):
+            for entity in returned.get("data"):
                 yield self._deserialize_from_reports(config, entity, wid)
 
             if not self._should_fetch_more(page, returned):
@@ -842,12 +843,12 @@ class TimeEntry(WorkspacedEntity):
     Description of the entry.
     """
 
-    project = fields.MappingField(Project, 'project_id')
+    project = fields.MappingField(Project, "project_id")
     """
     Project to which the Time entry is linked to.
     """
 
-    task = fields.MappingField(Task, 'tid', premium=True)
+    task = fields.MappingField(Task, "tid", premium=True)
     """
     Task to which the Time entry is linked to.
 
@@ -880,7 +881,7 @@ class TimeEntry(WorkspacedEntity):
     calculated as current_time + duration, where current_time is the current time in seconds since epoch.
     """
 
-    created_with = fields.StringField(required=True, default='tgl', read=False)
+    created_with = fields.StringField(required=True, default="tgl", read=False)
     """
     Information who created the time entry.
     """
@@ -895,16 +896,16 @@ class TimeEntry(WorkspacedEntity):
     def __init__(self, start, stop=None, duration=None, **kwargs):
         if stop is None and duration is None:
             raise ValueError(
-                'You can create only finished time entries through this way! '
-                'You must supply either \'stop\' or \'duration\' parameter!'
+                "You can create only finished time entries through this way! "
+                "You must supply either 'stop' or 'duration' parameter!"
             )
 
         super().__init__(start=start, stop=stop, duration=duration, **kwargs)
 
     def to_dict(self, serialized=False, changes_only=False):
         # Enforcing serialize duration when start or stop changes
-        if changes_only and (self.__change_dict__.get('start') or self.__change_dict__.get('stop')):
-            self.__change_dict__['duration'] = None
+        if changes_only and (self.__change_dict__.get("start") or self.__change_dict__.get("stop")):
+            self.__change_dict__["duration"] = None
 
         return super().to_dict(serialized=serialized, changes_only=changes_only)
 
@@ -926,8 +927,8 @@ class TimeEntry(WorkspacedEntity):
         if start is None:
             start = pendulum.now(config.timezone)
 
-        if 'stop' in kwargs or 'duration' in kwargs:
-            raise RuntimeError('With start_and_save() method you can not create finished entries!')
+        if "stop" in kwargs or "duration" in kwargs:
+            raise RuntimeError("With start_and_save() method you can not create finished entries!")
 
         instance = cls.__new__(cls)
         instance.__change_dict__ = {}
@@ -953,10 +954,10 @@ class TimeEntry(WorkspacedEntity):
             # noinspection PyMethodFirstArgAssignment
             self = TimeEntry.objects.current()
             if self is None:
-                raise exceptions.TogglValidationException('There is no running entry to be stoped!')
+                raise exceptions.TogglValidationException("There is no running entry to be stoped!")
 
         if not self.is_running:
-            raise exceptions.TogglValidationException('You can\'t stop not running entry!')
+            raise exceptions.TogglValidationException("You can't stop not running entry!")
 
         config = self._config or utils.Config.factory()
 
@@ -977,7 +978,7 @@ class TimeEntry(WorkspacedEntity):
         :return: The new TimeEntry.
         """
         if self.is_running:
-            logger.warning('Trying to continue time entry {} which is already running!'.format(self))
+            logger.warning("Trying to continue time entry {} which is already running!".format(self))
 
         config = self._config or utils.Config.factory()
 
@@ -994,4 +995,4 @@ class TimeEntry(WorkspacedEntity):
         return new_entry
 
     def __str__(self):
-        return '{} (#{})'.format(getattr(self, 'description', ''), self.id)
+        return "{} (#{})".format(getattr(self, "description", ""), self.id)

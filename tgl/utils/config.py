@@ -12,10 +12,10 @@ from pathlib import Path
 from tgl.utils import metas, bootstrap, migrations
 from tgl import exceptions
 
-logger = logging.getLogger('tgl.utils.config')
+logger = logging.getLogger("tgl.utils.config")
 
 # Defines which attrs of all parents will be merged into the new config class -> related to ConfigMeta
-MERGE_ATTRS = ('INI_MAPPING', 'ENV_MAPPING')
+MERGE_ATTRS = ("INI_MAPPING", "ENV_MAPPING")
 
 
 # TODO: Enable to allow register "default" config
@@ -44,7 +44,7 @@ class ConfigMeta(metas.CachedFactoryMeta, metas.ClassAttributeModificationWarnin
 
 sentinel = object()
 
-IniEntry = namedtuple('IniEntry', ['section', 'type'])
+IniEntry = namedtuple("IniEntry", ["section", "type"])
 
 
 class IniConfigMixin:
@@ -58,11 +58,12 @@ class IniConfigMixin:
     Only attributes that have entry in INI_MAPPING will be considered during the lookup, if the attribute does not have
     entry the look continues with propagating the lookup to next in line, with super().
     """
+
     INI_MAPPING = {
-        'version': IniEntry('version', str),
+        "version": IniEntry("version", str),
     }
 
-    DEFAULT_CONFIG_PATH = Path(os.environ.get('XDG_CONFIG_HOME') or '~').expanduser().joinpath('.tglrc')
+    DEFAULT_CONFIG_PATH = Path(os.environ.get("XDG_CONFIG_HOME") or "~").expanduser().joinpath(".tglrc")
 
     def __init__(self, config_path=sentinel, **kwargs):  # type: (typing.Optional[str], **typing.Any) -> None
         self._config_path = self.DEFAULT_CONFIG_PATH if config_path == sentinel else config_path
@@ -84,7 +85,7 @@ class IniConfigMixin:
         Method get version of the current config.
         It can return the version as semver string or parsed tuple.
         """
-        config_version = self._get('version') or '1.0.0'
+        config_version = self._get("version") or "1.0.0"
 
         return version.SemanticVersion.from_pip_string(config_version)
 
@@ -96,11 +97,11 @@ class IniConfigMixin:
         if entry is None:
             return None
 
-        if entry.type == bool:
+        if entry.type is bool:
             return self._store.getboolean(entry.section, item, fallback=None)
-        elif entry.type == int:
+        elif entry.type is int:
             return self._store.getint(entry.section, item, fallback=None)
-        elif entry.type == float:
+        elif entry.type is float:
             return self._store.getfloat(entry.section, item, fallback=None)
         else:
             return self._store.get(entry.section, item, fallback=None)
@@ -109,14 +110,14 @@ class IniConfigMixin:
         """
         Method return config's value defined by property name 'item'.
         """
-        mapping_dict = object.__getattribute__(self, 'INI_MAPPING')
+        mapping_dict = object.__getattribute__(self, "INI_MAPPING")
         return self._resolve_type(mapping_dict.get(item), item)
 
     def __getattribute__(self, item):  # type: (str) -> typing.Any
         """
         Attr lookup method which implements the main logic.
         """
-        mapping_dict = object.__getattribute__(self, 'INI_MAPPING')
+        mapping_dict = object.__getattribute__(self, "INI_MAPPING")
         if item in mapping_dict:
             value = self._resolve_type(mapping_dict[item], item)
             if value is not None:
@@ -152,14 +153,14 @@ class IniConfigMixin:
                 else:
                     self._store.set(section, item, str(value))
 
-        with open(self._config_path, 'w') as config_file:
+        with open(self._config_path, "w") as config_file:
             self._store.write(config_file)
 
         if set_permission:
             os.chmod(self._config_path, 0o600)
 
 
-EnvEntry = namedtuple('EnvEntry', ['variable', 'type'])
+EnvEntry = namedtuple("EnvEntry", ["variable", "type"])
 
 
 class EnvConfigMixin:
@@ -192,7 +193,7 @@ class EnvConfigMixin:
         """
         Attr lookup method which implements the main logic.
         """
-        mapping_dict = object.__getattribute__(self, 'ENV_MAPPING')
+        mapping_dict = object.__getattribute__(self, "ENV_MAPPING")
         if item in mapping_dict:
             value = self._resolve_variable(mapping_dict[item])
             if value is not None:
@@ -219,19 +220,19 @@ class Config(EnvConfigMixin, IniConfigMixin, metaclass=ConfigMeta):
     Setting which specifies the format in which all the datetimes will be printed.
     For syntax see: https://pendulum.eustace.io/docs/#tokens
     """
-    date_format = 'L'
+    date_format = "L"
 
     """
     Setting which specifies the format in which all the datetimes will be printed.
     For syntax see: https://pendulum.eustace.io/docs/#tokens
     """
-    datetime_format = 'LTS L'
+    datetime_format = "LTS L"
 
     """
     Setting which specifies the format in which all the times will be printed.
     For syntax see: https://pendulum.eustace.io/docs/#tokens
     """
-    time_format = 'LTS'
+    time_format = "LTS"
 
     """
     Setting which specifies behaviour for dateutils.parse() behaviour.
@@ -266,7 +267,7 @@ class Config(EnvConfigMixin, IniConfigMixin, metaclass=ConfigMeta):
     """
     Theme to be used for CLI interface
     """
-    theme = 'dark'
+    theme = "dark"
 
     """
     Timezone setting.
@@ -276,29 +277,27 @@ class Config(EnvConfigMixin, IniConfigMixin, metaclass=ConfigMeta):
     tz = None
 
     ENV_MAPPING = {
-        'api_token': EnvEntry('TOGGL_API_TOKEN', str),
-        'username': EnvEntry('TOGGL_USERNAME', str),
-        'password': EnvEntry('TOGGL_PASSWORD', str),
-        'default_wid': EnvEntry('TOGGL_DEFAULT_WORKSPACE_ID', int),
+        "api_token": EnvEntry("TOGGL_API_TOKEN", str),
+        "username": EnvEntry("TOGGL_USERNAME", str),
+        "password": EnvEntry("TOGGL_PASSWORD", str),
+        "default_wid": EnvEntry("TOGGL_DEFAULT_WORKSPACE_ID", int),
     }
 
     INI_MAPPING = {
-        'api_token': IniEntry('auth', str),
-        'username': IniEntry('auth', str),
-        'password': IniEntry('auth', str),
-
-        'file_logging': IniEntry('logging', bool),
-        'file_logging_path': IniEntry('logging', str),
-
-        'tz': IniEntry('options', str),
-        'year_first': IniEntry('options', bool),
-        'day_first': IniEntry('options', bool),
-        'date_format': IniEntry('options', str),
-        'datetime_format': IniEntry('options', str),
-        'time_format': IniEntry('options', str),
-        'default_wid': IniEntry('options', int),
-        'retries': IniEntry('options', int),
-        'theme': IniEntry('options', str),
+        "api_token": IniEntry("auth", str),
+        "username": IniEntry("auth", str),
+        "password": IniEntry("auth", str),
+        "file_logging": IniEntry("logging", bool),
+        "file_logging_path": IniEntry("logging", str),
+        "tz": IniEntry("options", str),
+        "year_first": IniEntry("options", bool),
+        "day_first": IniEntry("options", bool),
+        "date_format": IniEntry("options", str),
+        "datetime_format": IniEntry("options", str),
+        "time_format": IniEntry("options", str),
+        "default_wid": IniEntry("options", int),
+        "retries": IniEntry("options", int),
+        "theme": IniEntry("options", str),
     }
 
     def __init__(self, config_path=sentinel, read_env=True, **kwargs):  # type: (str, bool, **typing.Any) -> None
@@ -309,9 +308,11 @@ class Config(EnvConfigMixin, IniConfigMixin, metaclass=ConfigMeta):
 
         # Validate that only proper attributes are set
         for key, value in kwargs.items():
-            if key.isupper() or key[0] == '_':
-                raise AttributeError('You can not overload constants (eq. uppercase attributes) and private attributes'
-                                     '(eq. variables starting with \'_\')!')
+            if key.isupper() or key[0] == "_":
+                raise AttributeError(
+                    "You can not overload constants (eq. uppercase attributes) and private attributes"
+                    "(eq. variables starting with '_')!"
+                )
 
             setattr(self, key, value)
 
@@ -328,7 +329,7 @@ class Config(EnvConfigMixin, IniConfigMixin, metaclass=ConfigMeta):
 
         # We are not interested in special attributes (private attributes or constants, methods)
         # for the hierarchy lookup
-        if item.isupper() or item[0] == '_' or (value_exists and callable(retrieved_value)):
+        if item.isupper() or item[0] == "_" or (value_exists and callable(retrieved_value)):
             return retrieved_value
 
         # Retrieved value differs from the class attribute ==> it is instance's value, which has highest priority
@@ -349,9 +350,9 @@ class Config(EnvConfigMixin, IniConfigMixin, metaclass=ConfigMeta):
         for key, value in values_dict.items():
             setattr(self, key, value)
 
-        if platform.system() == 'Windows':
+        if platform.system() == "Windows":
             self.persist()
-            click.echo('Config file created at: {}'.format(self._config_path))
+            click.echo("Config file created at: {}".format(self._config_path))
             exit(1)
 
     @property
@@ -359,6 +360,7 @@ class Config(EnvConfigMixin, IniConfigMixin, metaclass=ConfigMeta):
         # Cache the User defined by the instance's config
         if self._user is None:
             from ..api import User
+
             self._user = User.objects.current_user(config=self)
 
         return self._user
@@ -381,6 +383,7 @@ class Config(EnvConfigMixin, IniConfigMixin, metaclass=ConfigMeta):
 
         try:
             from ..api import Workspace
+
             self._default_workspace = Workspace.objects.get(self.default_wid, config=self)
             return self._default_workspace
         except AttributeError:
@@ -401,7 +404,7 @@ class Config(EnvConfigMixin, IniConfigMixin, metaclass=ConfigMeta):
             return
 
         if not isinstance(value, Workspace):
-            raise TypeError('You have to pass instance of a Workspace!')
+            raise TypeError("You have to pass instance of a Workspace!")
 
         self.default_wid = value.id
 
@@ -413,7 +416,7 @@ class Config(EnvConfigMixin, IniConfigMixin, metaclass=ConfigMeta):
         if items is None:
             items = {}
             for item, value in vars(self).items():
-                if item.isupper() or item[0] == '_' or (self._get_class_attribute(item) == value and value is not None):
+                if item.isupper() or item[0] == "_" or (self._get_class_attribute(item) == value and value is not None):
                     continue
 
                 items[item] = value
@@ -427,7 +430,7 @@ class Config(EnvConfigMixin, IniConfigMixin, metaclass=ConfigMeta):
         :raises exceptions.TogglConfigsException: When no credentials are available.
         """
         try:
-            return requests.auth.HTTPBasicAuth(self.api_token, 'api_token')
+            return requests.auth.HTTPBasicAuth(self.api_token, "api_token")
         except AttributeError:
             pass
 
@@ -437,4 +440,4 @@ class Config(EnvConfigMixin, IniConfigMixin, metaclass=ConfigMeta):
             raise exceptions.TogglConfigException("There is no authentication configuration!")
 
     def __str__(self):
-        return 'Config <{}>'.format(self._config_path)
+        return "Config <{}>".format(self._config_path)

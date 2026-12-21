@@ -12,12 +12,12 @@ from validate_email import validate_email
 from tgl import exceptions, utils
 from tgl.api import base
 
-logger = logging.getLogger('tgl.api.fields')
+logger = logging.getLogger("tgl.api.fields")
 
 NOTSET = object()
 
-T = typing.TypeVar('T')
-Serializable = typing.TypeVar('Serializable', str, int, float, list, dict)
+T = typing.TypeVar("T")
+Serializable = typing.TypeVar("Serializable", str, int, float, list, dict)
 
 
 class TogglField(typing.Generic[T]):
@@ -80,8 +80,9 @@ class TogglField(typing.Generic[T]):
     Attribute 'premium' specifies if the field can be used only for premium workspaces.
     """
 
-    def __init__(self, verbose_name=None, required=False, default=NOTSET, admin_only=False,
-                 write=True, read=True, premium=False):  # type: (str, bool, T, bool, bool, bool, bool) -> None
+    def __init__(
+        self, verbose_name=None, required=False, default=NOTSET, admin_only=False, write=True, read=True, premium=False
+    ):  # type: (str, bool, T, bool, bool, bool, bool) -> None
         self.name = None
         self.verbose_name = verbose_name
         self.required = required
@@ -92,7 +93,7 @@ class TogglField(typing.Generic[T]):
         self.premium = premium
 
         if not write and not read:
-            logger.warning('The field \'{}\' does not support write nor read mode, it is maybe useless?'.format(self))
+            logger.warning("The field '{}' does not support write nor read mode, it is maybe useless?".format(self))
 
     def validate(self, value, instance):  # type: (T, base.Entity) -> None
         """
@@ -106,19 +107,19 @@ class TogglField(typing.Generic[T]):
         :raises exceptions.TogglPremiumException: If the associated Workspace is not premium workspace.
         """
         if self.required and self.default is NOTSET and not value:
-            raise exceptions.TogglValidationException('The field \'{}\' is required!'.format(self.name))
+            raise exceptions.TogglValidationException("The field '{}' is required!".format(self.name))
 
         if self.premium:
-            from .models import WorkspacedEntity, Workspace
+            from .models import WorkspacedEntity
+
             workspace = instance.workspace if isinstance(instance, WorkspacedEntity) else instance  # type: Workspace
 
             if getattr(instance, self.name, False) and not workspace.premium:
-                raise exceptions.TogglPremiumException('You are trying to save object with premium field \'{}.{}\' in non-premium Workspace: {}'
-                    .format(
-                    instance.__class__.__name__,
-                    self.name,
-                    workspace
-                ))
+                raise exceptions.TogglPremiumException(
+                    "You are trying to save object with premium field '{}.{}' in non-premium Workspace: {}".format(
+                        instance.__class__.__name__, self.name, workspace
+                    )
+                )
 
     def serialize(self, value):  # type: (T) -> typing.Optional[Serializable]
         """
@@ -145,7 +146,7 @@ class TogglField(typing.Generic[T]):
         Formats the value into human-readable string, for CLI purpose.
         """
         if value is None:
-            return ''
+            return ""
 
         return value
 
@@ -156,14 +157,14 @@ class TogglField(typing.Generic[T]):
         Used mainly for TogglEntity's __init__() and deserialize().
         """
         if self.name in instance.__dict__:
-            raise exceptions.TogglException('Field \'{}.{}\' is already initiated!'
-                                            .format(instance.__class__.__name__, self.name))
+            raise exceptions.TogglException(
+                "Field '{}.{}' is already initiated!".format(instance.__class__.__name__, self.name)
+            )
 
         try:
             value = self.parse(value, instance)
         except ValueError:
-            raise TypeError(
-                'Expected for field \'{}\' type {} got {}'.format(self.name, self._field_type, type(value)))
+            raise TypeError("Expected for field '{}' type {} got {}".format(self.name, self._field_type, type(value)))
 
         instance.__dict__[self.name] = value
 
@@ -173,7 +174,7 @@ class TogglField(typing.Generic[T]):
         :raises RuntimeError: If the field does not have 'name' attribute set.
         """
         if not self.name:
-            raise RuntimeError('Name of the field is not defined!')
+            raise RuntimeError("Name of the field is not defined!")
 
         try:
             if instance.__dict__[self.name] == value:
@@ -190,9 +191,9 @@ class TogglField(typing.Generic[T]):
         except KeyError:
             if self.default is not NOTSET:
                 # TODO: [Q/Design] Should be callable evaluated every time or only during the initialization?
-                return self.default(getattr(instance, '_config', None)) if callable(self.default) else self.default
+                return self.default(getattr(instance, "_config", None)) if callable(self.default) else self.default
 
-            raise AttributeError('Instance of {} has not set \'{}\''.format(instance.__class__.__name__, self.name))
+            raise AttributeError("Instance of {} has not set '{}'".format(instance.__class__.__name__, self.name))
 
     def _has_value(self, instance):
         return self.name in instance.__dict__
@@ -206,11 +207,12 @@ class TogglField(typing.Generic[T]):
         :raises exceptions.TogglNotAllowedException: If read is not supported by the field
         """
         if not self.name:
-            raise RuntimeError('Name of the field is not defined!')
+            raise RuntimeError("Name of the field is not defined!")
 
         if not self.read and not self._has_value(instance):
-            raise exceptions.TogglNotAllowedException('You are not allowed to read from \'{}\' attribute!'
-                                                      .format(self.name))
+            raise exceptions.TogglNotAllowedException(
+                "You are not allowed to read from '{}' attribute!".format(self.name)
+            )
 
         # When instance is None, then the descriptor as accessed directly from class and not its instance
         # ==> return the descriptors instance.
@@ -229,28 +231,32 @@ class TogglField(typing.Generic[T]):
         :raises TypeError: If the value to be set is of wrong type.
         """
         if not self.name:
-            raise RuntimeError('Name of the field is not defined!')
+            raise RuntimeError("Name of the field is not defined!")
 
         if not self.write:
-            raise exceptions.TogglNotAllowedException('You are not allowed to write into \'{}\' attribute!'
-                                                      .format(self.name))
+            raise exceptions.TogglNotAllowedException(
+                "You are not allowed to write into '{}' attribute!".format(self.name)
+            )
 
         if self.admin_only or self.premium:
-            from .models import WorkspacedEntity, Workspace
+            from .models import WorkspacedEntity
+
             workspace = instance.workspace if isinstance(instance, WorkspacedEntity) else instance
 
             if self.admin_only and not workspace.admin:
                 raise exceptions.TogglNotAllowedException(
-                    'You are trying edit field \'{}.{}\' which is admin only field, '
-                    'but you are not an admin in workspace \'{}\'!'
-                        .format(instance.__class__.__name__, self.name, workspace.name)
+                    "You are trying edit field '{}.{}' which is admin only field, "
+                    "but you are not an admin in workspace '{}'!".format(
+                        instance.__class__.__name__, self.name, workspace.name
+                    )
                 )
 
             if self.premium and not workspace.premium:
                 raise exceptions.TogglPremiumException(
-                    'You are trying to edit field \'{}.{}\' which is premium only field, '
-                    'but the associated workspace \'{}\' is not premium!'
-                        .format(instance.__class__.__name__, self.name, workspace.name)
+                    "You are trying to edit field '{}.{}' which is premium only field, "
+                    "but the associated workspace '{}' is not premium!".format(
+                        instance.__class__.__name__, self.name, workspace.name
+                    )
                 )
 
         if value is None:
@@ -258,21 +264,20 @@ class TogglField(typing.Generic[T]):
                 self._set_value(instance, value)
                 return
             else:
-                raise TypeError('Field \'{}\' is required! None value is not allowed!'.format(self.name))
+                raise TypeError("Field '{}' is required! None value is not allowed!".format(self.name))
 
         try:
             value = self.parse(value, instance)
         except ValueError:
-            raise TypeError(
-                'Expected for field \'{}\' type {} got {}'.format(self.name, self._field_type, type(value)))
+            raise TypeError("Expected for field '{}' type {} got {}".format(self.name, self._field_type, type(value)))
 
         self._set_value(instance, value)
 
     def __str__(self):
-        return '{} - {}'.format(self.__class__.__name__, self.name)
+        return "{} - {}".format(self.__class__.__name__, self.name)
 
 
-Field = typing.TypeVar('Field', bound=TogglField)
+Field = typing.TypeVar("Field", bound=TogglField)
 
 
 #########################################################################
@@ -326,8 +331,10 @@ class DateTimeField(TogglField[typing.Union[datetime.datetime, pendulum.DateTime
         elif isinstance(value, pendulum.DateTime):
             pass
         else:
-            raise TypeError('Value which is being set to DateTimeField have to be either '
-                            'datetime.datetime or pendulum.DateTime object!')
+            raise TypeError(
+                "Value which is being set to DateTimeField have to be either "
+                "datetime.datetime or pendulum.DateTime object!"
+            )
 
         super().__set__(instance, value)
 
@@ -335,7 +342,7 @@ class DateTimeField(TogglField[typing.Union[datetime.datetime, pendulum.DateTime
         if value is None:
             return super().parse(value, instance)
 
-        config = getattr(instance, '_config', None) or utils.Config.factory()
+        config = getattr(instance, "_config", None) or utils.Config.factory()
 
         if isinstance(value, datetime.datetime):
             if self._is_naive(value):
@@ -346,17 +353,16 @@ class DateTimeField(TogglField[typing.Union[datetime.datetime, pendulum.DateTime
             return value
 
         try:
-            return pendulum.parse(value, strict=False, dayfirst=config.day_first,
-                                  yearfirst=config.year_first)
+            return pendulum.parse(value, strict=False, dayfirst=config.day_first, yearfirst=config.year_first)
         except AttributeError:
             return pendulum.parse(value, strict=False)
 
     def format(self, value, config=None):  # type: (pendulum.DateTime, utils.Config) -> str
         if value is None:
-            return ''
+            return ""
 
         if not isinstance(value, pendulum.DateTime):
-            raise TypeError('DateTimeField needs for formatting pendulum.DateTime object')
+            raise TypeError("DateTimeField needs for formatting pendulum.DateTime object")
 
         config = config or utils.Config.factory()
 
@@ -367,9 +373,9 @@ class DateTimeField(TogglField[typing.Union[datetime.datetime, pendulum.DateTime
             return None
 
         if not isinstance(value, pendulum.DateTime):
-            raise TypeError('DateTimeField needs for serialization pendulum.DateTime object!')
+            raise TypeError("DateTimeField needs for serialization pendulum.DateTime object!")
 
-        return value.in_timezone('UTC').to_iso8601_string()
+        return value.in_timezone("UTC").to_iso8601_string()
 
 
 class EmailField(StringField):
@@ -381,7 +387,7 @@ class EmailField(StringField):
         super().validate(value, instance)
 
         if not validate_email(value):
-            raise exceptions.TogglValidationException('Email \'{}\' is not valid email address!'.format(value))
+            raise exceptions.TogglValidationException("Email '{}' is not valid email address!".format(value))
 
 
 class PropertyField(TogglField):
@@ -404,8 +410,9 @@ class PropertyField(TogglField):
         self.formatter = formatter
         self.setter = setter or self.default_setter
 
-        super().__init__(verbose_name=verbose_name, admin_only=admin_only,
-                         write=setter is not None, read=getter is not None)
+        super().__init__(
+            verbose_name=verbose_name, admin_only=admin_only, write=setter is not None, read=getter is not None
+        )
 
     @staticmethod
     def default_setter(name, instance, value, init=False):
@@ -438,7 +445,7 @@ class PropertyField(TogglField):
 
     def init(self, instance, value):
         if not self.name:
-            raise RuntimeError('Name of the field is not defined!')
+            raise RuntimeError("Name of the field is not defined!")
 
         self.setter(self.name, instance, value, init=True)
 
@@ -453,25 +460,27 @@ class PropertyField(TogglField):
 
     def __set__(self, instance, value):
         if not self.name:
-            raise RuntimeError('Name of the field is not defined!')
+            raise RuntimeError("Name of the field is not defined!")
 
         if not self.write:
-            raise exceptions.TogglException('You are not allowed to write into \'{}\' attribute!'.format(self.name))
+            raise exceptions.TogglException("You are not allowed to write into '{}' attribute!".format(self.name))
 
         if self.admin_only:
-            from .models import WorkspacedEntity, Workspace
+            from .models import WorkspacedEntity
+
             workspace = instance.workspace if isinstance(instance, WorkspacedEntity) else instance  # type: Workspace
             if not workspace.admin:
                 raise exceptions.TogglNotAllowedException(
-                    'You are trying edit field \'{}.{}\' which is admin only field, '
-                    'but you are not an admin in workspace \'{}\'!'
-                        .format(instance.__class__.__name__, self.name, workspace.name)
+                    "You are trying edit field '{}.{}' which is admin only field, "
+                    "but you are not an admin in workspace '{}'!".format(
+                        instance.__class__.__name__, self.name, workspace.name
+                    )
                 )
 
         has_updated_state = self.setter(self.name, instance, value, init=False)
 
         if not isinstance(has_updated_state, bool):
-            raise TypeError('Setter must return bool!')
+            raise TypeError("Setter must return bool!")
 
         if has_updated_state is True:
             instance.__change_dict__[self.name] = value
@@ -506,7 +515,7 @@ class ChoiceField(StringField):
         super().validate(value, instance)
 
         if value not in self.choices:
-            raise exceptions.TogglValidationException('Value \'{}\' is not valid choice!'.format(value))
+            raise exceptions.TogglValidationException("Value '{}' is not valid choice!".format(value))
 
     def format(self, value, config=None):  # type: (str, utils.Config) -> str
         return self.get_label(value)
@@ -563,9 +572,9 @@ class ListField(TogglField[ListType]):
 
     def format(self, value, config=None):  # type: (ListType, utils.Config) -> str
         if value is None:
-            return ''
+            return ""
 
-        return ', '.join(value)
+        return ", ".join(value)
 
     def parse(self, value, instance):  # type: (typing.List, typing.Optional['base.Entity']) -> ListContainer
         return ListContainer(instance, self.name, value)
@@ -575,7 +584,7 @@ class ListField(TogglField[ListType]):
             return None
 
         if not isinstance(value, ListContainer):
-            raise TypeError('Serialized value is not ListContainer!')
+            raise TypeError("Serialized value is not ListContainer!")
 
         return value._inner_list
 
@@ -585,7 +594,7 @@ class ListField(TogglField[ListType]):
             return
 
         if not isinstance(value, list) and not isinstance(value, ListContainer):
-            raise TypeError('ListField expects list instance when setting a value to the field.')
+            raise TypeError("ListField expects list instance when setting a value to the field.")
 
         if isinstance(value, list):
             value = ListContainer(instance, self.name, value)
@@ -643,16 +652,16 @@ class SetField(TogglField[SetType]):
 
     def format(self, value, config=None):  # type: (typing.Optional['base.Entity'], utils.Config) -> str
         if value is None:
-            return ''
+            return ""
 
-        return ', '.join(value)
+        return ", ".join(value)
 
     def parse(self, value, instance):
         if value is None:
             return SetContainer(instance, self.name)
 
         if not isinstance(value, list) and not isinstance(value, SetContainer) and not isinstance(value, set):
-            raise TypeError('ListField expects list/set/SetContainer instance when setting a value to the field.')
+            raise TypeError("ListField expects list/set/SetContainer instance when setting a value to the field.")
 
         return SetContainer(instance, self.name, value)
 
@@ -661,7 +670,7 @@ class SetField(TogglField[SetType]):
             return None
 
         if not isinstance(value, SetContainer):
-            raise TypeError('Serialized value is not SetContainer!')
+            raise TypeError("Serialized value is not SetContainer!")
 
         return list(value._inner_set)
 
@@ -671,7 +680,7 @@ class SetField(TogglField[SetType]):
             return
 
         if not isinstance(value, list) and not isinstance(value, SetContainer) and not isinstance(value, set):
-            raise TypeError('ListField expects list/set/SetContainer instance when setting a value to the field.')
+            raise TypeError("ListField expects list/set/SetContainer instance when setting a value to the field.")
 
         if not isinstance(value, SetContainer):
             value = SetContainer(instance, self.name, value)
@@ -680,11 +689,11 @@ class SetField(TogglField[SetType]):
 
 
 class MappingCardinality(Enum):
-    ONE = 'one'
-    MANY = 'many'
+    ONE = "one"
+    MANY = "many"
 
 
-M = typing.TypeVar('M')
+M = typing.TypeVar("M")
 MappedM = typing.Union[M, int, None]
 
 
@@ -719,12 +728,11 @@ class MappingField(TogglField[M]):
     But if it anything else then the value is used as ID of the Mapped entity and fetched.
     """
 
-    def __init__(self, mapped_cls, mapped_field, cardinality=MappingCardinality.ONE,
-                 *args, **kwargs):  # type: (typing.Type[M], str, str, *typing.Any, **typing.Any) -> None
+    def __init__(self, mapped_cls, mapped_field, cardinality=MappingCardinality.ONE, *args, **kwargs):  # type: (typing.Type[M], str, str, *typing.Any, **typing.Any) -> None
         super().__init__(*args, **kwargs)
 
         if not issubclass(mapped_cls, base.TogglEntity):
-            raise TypeError('Mapped class has to be TogglEntity\'s subclass!')
+            raise TypeError("Mapped class has to be TogglEntity's subclass!")
 
         self.mapped_cls = mapped_cls
         self.mapped_field = mapped_field
@@ -739,25 +747,26 @@ class MappingField(TogglField[M]):
             try:
                 if value.id is None:
                     raise RuntimeError(
-                        'You are trying to assign mapped entity which was yet not saved! (Does not have ID)')
+                        "You are trying to assign mapped entity which was yet not saved! (Does not have ID)"
+                    )
 
                 instance.__dict__[self.mapped_field] = value.id
 
                 if not isinstance(value, self.mapped_cls):
-                    logger.warning('Assigning instance of class {} to MappedField with class {}.'
-                        .format(
-                            type(value),
-                            self.mapped_cls
-                        ))
+                    logger.warning(
+                        "Assigning instance of class {} to MappedField with class {}.".format(
+                            type(value), self.mapped_cls
+                        )
+                    )
             except AttributeError:  # It is probably not TogglEntity ==> lets try if it is ID/integer
                 try:
                     instance.__dict__[self.mapped_field] = int(value)
                 except ValueError:  # Don't have any clue what it is, let just save the value and log warning
-                    logger.warning('Assigning as ID to mapped field value which is not integer!')
+                    logger.warning("Assigning as ID to mapped field value which is not integer!")
                     instance.__dict__[self.mapped_field] = value
 
         else:
-            raise NotImplementedError('Field with MANY cardinality is not supported for attribute assignment')
+            raise NotImplementedError("Field with MANY cardinality is not supported for attribute assignment")
 
     def validate(self, value, instance):  # type: (M, base.Entity) -> None
         try:
@@ -766,15 +775,16 @@ class MappingField(TogglField[M]):
             pass  # Ignoring because of caused by the getattr(self.name) in TogglField.validate()
 
         if self.premium:
-            from .models import WorkspacedEntity, Workspace
+            from .models import WorkspacedEntity
+
             workspace = instance.workspace if isinstance(instance, WorkspacedEntity) else instance
 
             if getattr(instance, self.mapped_field, False) and not workspace.premium:
                 raise exceptions.TogglPremiumException(
-                    'You are trying to save object with premium field \'{}.{}\''.format(
-                        instance.__class__.__name__,
-                        self.name
-                    ))
+                    "You are trying to save object with premium field '{}.{}'".format(
+                        instance.__class__.__name__, self.name
+                    )
+                )
 
         ## Commented out because of it is expensive validation, which should be ignored until introducing caching.
         # if value is not None:
@@ -813,39 +823,41 @@ class MappingField(TogglField[M]):
                 # No default, no point of continuing
                 if default is NOTSET:
                     raise AttributeError(
-                        'Instance {} has not set mapping field \'{}\'/\'{}\''.format(instance, self.name,
-                                                                                     self.mapped_field))
+                        "Instance {} has not set mapping field '{}'/'{}'".format(instance, self.name, self.mapped_field)
+                    )
 
                 if callable(default):
-                    default = default(getattr(instance, '_config', None))
+                    default = default(getattr(instance, "_config", None))
 
                 if isinstance(default, base.TogglEntity):
                     return default
 
                 id = default
 
-            return self.mapped_cls.objects.get(id, config=getattr(instance, '_config', None))
+            return self.mapped_cls.objects.get(id, config=getattr(instance, "_config", None))
 
         elif self.cardinality == MappingCardinality.MANY:
             raise NotImplementedError("Not implemented yet")
         else:
-            raise exceptions.TogglException('{}: Unknown cardinality \'{}\''.format(self.name, self.cardinality))
+            raise exceptions.TogglException("{}: Unknown cardinality '{}'".format(self.name, self.cardinality))
 
     def __set__(self, instance, value):  # type: (base.Entity, MappedM) -> None
         if self.cardinality == MappingCardinality.ONE:
             try:
                 if value.id is None:
                     raise RuntimeError(
-                        'You are trying to assign mapped entity which was yet not saved! (Does not have ID)')
+                        "You are trying to assign mapped entity which was yet not saved! (Does not have ID)"
+                    )
 
                 if not isinstance(value, self.mapped_cls):
-                    logger.warning('Assigning class {} to MappedField with class {}.'.format(type(value),
-                                                                                             self.mapped_cls))
+                    logger.warning(
+                        "Assigning class {} to MappedField with class {}.".format(type(value), self.mapped_cls)
+                    )
                 self._set_value(instance, value.id)
             except AttributeError:
                 if not isinstance(value, int):
-                    logger.warning('Assigning as ID to mapped field value which is not integer!')
+                    logger.warning("Assigning as ID to mapped field value which is not integer!")
 
                 self._set_value(instance, value)
         else:
-            raise NotImplementedError('Field with MANY cardinality is not supported for attribute assignment')
+            raise NotImplementedError("Field with MANY cardinality is not supported for attribute assignment")
