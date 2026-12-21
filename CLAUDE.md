@@ -13,3 +13,13 @@ Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `
 ### Domain docs
 
 Single-context: `GLOSSARY.md` + `docs/adr/` at repo root (created lazily). See `docs/agents/domain.md`.
+
+## Toggl accounts
+
+The integration tests take `TOGGL_API_TOKEN` and `TOGGL_DEFAULT_WORKSPACE_ID` of a disposable **test account** from the environment (see `CONTRIBUTING.md`, "Tests") and wipe that account on start. Both variables override the config file (`.tglrc`), so wherever they are exported — typically repo-wide via direnv — every `tgl` call hits the test account.
+
+To read from the **personal account** in the config file, drop both variables for that one command:
+
+```
+env -u TOGGL_API_TOKEN -u TOGGL_DEFAULT_WORKSPACE_ID tgl <command>
+```
