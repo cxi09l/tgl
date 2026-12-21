@@ -10,7 +10,7 @@ license = { text = "MIT" }
 authors = [
     { name = "Sebastian Kwon" },
     { name = "D. Robert Adams" },
-    { name = "Adam Uhlir", email = "adam@uhlir.dev" },
+    { name = "Adam Uhlir" },
 ]
 requires-python = ">=3.13"
 dynamic = ["version"]
@@ -20,7 +20,6 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: Implementation :: CPython",
-    "Development Status :: 5 - Production/Stable",
     "Topic :: Office/Business :: Scheduling",
     "Intended Audience :: End Users/Desktop",
     "Intended Audience :: Developers",

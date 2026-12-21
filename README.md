@@ -86,4 +86,4 @@ Contributions are welcome. [Open an issue](https://github.com/sekR4/tgl/issues/n
 
 ## License
 
-[MIT © Sebastian Kwon, Adam Uhlir, and D. Robert Adams](LICENSE)
+MIT, see [LICENSE](LICENSE).
