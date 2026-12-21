@@ -71,5 +71,5 @@ repos:
     rev: v6.0.0
     hooks:
       - id: no-commit-to-branch
-        name: prevent commits to master
-        args: [--branch, master]
+        name: prevent commits to main
+        args: [--branch, main]

@@ -13,7 +13,7 @@ The wrappers are available in the `tgl.api` package. There are these classes ava
 * Task
 * Tag
 
-There is currently no generated API reference. See the documented [model source](https://github.com/sekR4/tgl/blob/master/tgl/api/models.py) for details.
+There is currently no generated API reference. See the documented [model source](https://github.com/sekR4/tgl/blob/main/tgl/api/models.py) for details.
 
 ## Configuration
 
