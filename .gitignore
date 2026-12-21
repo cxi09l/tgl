@@ -21,3 +21,5 @@ dist
 .venv/
 AUTHORS
 ChangeLog
+.loq_cache
+.complexipy_cache

@@ -1,0 +1,31 @@
+default_max_lines = 500
+respect_gitignore = true
+
+exclude = [
+    ".git/**",
+    ".venv/**",
+    ".claude/**",
+    "**/*.lock",
+    "dist/**",
+    "*.egg-info/**",
+]
+
+[[rules]]
+path = "tests/unit/api/test_base.py"
+max_lines = 595
+
+[[rules]]
+path = "tgl/api/base.py"
+max_lines = 645
+
+[[rules]]
+path = "tgl/api/fields.py"
+max_lines = 863
+
+[[rules]]
+path = "tgl/api/models.py"
+max_lines = 998
+
+[[rules]]
+path = "tgl/cli/commands.py"
+max_lines = 1552

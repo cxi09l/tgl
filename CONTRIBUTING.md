@@ -10,7 +10,10 @@ If you want to run the `tgl` CLI during development, set up the project with [uv
 
 ```shell
 uv sync --extra test
+uv run prek install
 ```
+
+`prek install` registers the pre-commit hooks (`.pre-commit-config.yaml`): ruff, ty, loq (file size), complexipy (complexity) and a trivy dependency scan when `uv.lock` changes (needs `brew install trivy`). Oversized files and complex functions that predate the hooks are baselined in `loq.toml` and `complexipy-snapshot.json`; new code must stay under the limits.
 
 This creates a virtualenv at `.venv` with the package installed in editable mode plus the test dependencies. Run the CLI via `uv run tgl ls`, or activate the venv (`source .venv/bin/activate`) and call `tgl` directly. If you have `tgl` installed globally (e.g. via `uv tool install tgl`), source your shell profile again to pick up the new symlinked version.
 

@@ -1,0 +1,75 @@
+fail_fast: false
+
+repos:
+  - repo: https://github.com/abravalheri/validate-pyproject
+    rev: v0.24.1
+    hooks:
+      - id: validate-pyproject
+
+  - repo: local
+    hooks:
+      # Tools run from uv.lock (dev group), so their versions live in one place.
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --force-exclude --fix --exit-non-zero-on-fix
+        language: system
+        types_or: [python, pyi]
+
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+
+      - id: ty
+        name: ty check
+        entry: uv run --isolated --extra test ty check
+        language: system
+        types: [python]
+        pass_filenames: false
+        require_serial: true
+
+      - id: loq
+        name: loq (file size limits)
+        entry: uv run loq
+        language: system
+        pass_filenames: false
+
+      - id: complexipy
+        name: complexipy (code complexity)
+        # Suggestions are heuristics: some fit, some are too small to clear the
+        # limit, and the right refactor varies too much to list. The note hands
+        # the judgement to a fresh subagent: the committing agent may be low on
+        # context, and a read not anchored on its own fix idea is more honest.
+        entry: >-
+          bash -c 'uv run complexipy --failed --suggest-refactors || {
+          printf "\nHow to treat the suggestions (Cxxx) above:\n";
+          printf "  - Hints, not fixes. The right refactor needs judgement.\n";
+          printf "  - Have a fresh subagent evaluate it: pass the failing function and this output,\n";
+          printf "    not your own fix idea. It picks the refactor that gets the function to <=10\n";
+          printf "    without changing behavior.\n";
+          printf "  - Never pass by raising the limit, adding ignore comments or regenerating the snapshot.\n";
+          printf "    One exception: a baseline function was only renamed or moved (same complexity).\n";
+          printf "    Then run: uv run complexipy --snapshot-create  and say so in the commit message.\n";
+          exit 1; }'
+        language: system
+        pass_filenames: false
+        types: [python]
+
+      # Requires `brew install trivy`. Scans only when uv.lock is staged,
+      # so most commits skip this hook entirely. Dev deps are included
+      # because the dev toolchain is itself an attack surface.
+      # --skip-dirs .claude: stale agent worktrees hold old uv.lock copies.
+      - id: trivy-deps
+        name: trivy dep scan (incl dev deps)
+        entry: trivy fs . --include-dev-deps --scanners vuln --severity HIGH,CRITICAL --skip-dirs .claude --exit-code 1 --quiet
+        language: system
+        pass_filenames: false
+        files: (^|/)uv\.lock$
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: no-commit-to-branch
+        name: prevent commits to master
+        args: [--branch, master]

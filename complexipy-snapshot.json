@@ -1,0 +1,136 @@
+[
+  {
+    "path": "tgl/api/base.py",
+    "file_name": "base.py",
+    "functions": [
+      {
+        "name": "TogglSet::get",
+        "complexity": 14
+      },
+      {
+        "name": "TogglEntity::to_dict",
+        "complexity": 16
+      },
+      {
+        "name": "TogglEntity::__init__",
+        "complexity": 23
+      },
+      {
+        "name": "evaluate_conditions",
+        "complexity": 54
+      }
+    ]
+  },
+  {
+    "path": "tgl/api/fields.py",
+    "file_name": "fields.py",
+    "functions": [
+      {
+        "name": "MappingField::__set__",
+        "complexity": 11
+      },
+      {
+        "name": "MappingField::init",
+        "complexity": 13
+      },
+      {
+        "name": "MappingField::_get_value",
+        "complexity": 16
+      },
+      {
+        "name": "TogglField::__set__",
+        "complexity": 17
+      }
+    ]
+  },
+  {
+    "path": "tgl/api/models.py",
+    "file_name": "models.py",
+    "functions": [
+      {
+        "name": "TimeEntrySet::all_from_reports",
+        "complexity": 14
+      }
+    ]
+  },
+  {
+    "path": "tgl/cli/commands.py",
+    "file_name": "commands.py",
+    "functions": [
+      {
+        "name": "entry_goal",
+        "complexity": 12
+      },
+      {
+        "name": "cli",
+        "complexity": 13
+      },
+      {
+        "name": "entry_ls",
+        "complexity": 19
+      }
+    ]
+  },
+  {
+    "path": "tgl/cli/helpers.py",
+    "file_name": "helpers.py",
+    "functions": [
+      {
+        "name": "entity_detail",
+        "complexity": 12
+      },
+      {
+        "name": "get_entity",
+        "complexity": 15
+      }
+    ]
+  },
+  {
+    "path": "tgl/cli/types.py",
+    "file_name": "types.py",
+    "functions": [
+      {
+        "name": "ResourceType::convert",
+        "complexity": 11
+      },
+      {
+        "name": "FieldsType::_diff_mode",
+        "complexity": 15
+      }
+    ]
+  },
+  {
+    "path": "tgl/utils/config.py",
+    "file_name": "config.py",
+    "functions": [
+      {
+        "name": "IniConfigMixin::persist",
+        "complexity": 13
+      }
+    ]
+  },
+  {
+    "path": "tgl/utils/migrations.py",
+    "file_name": "migrations.py",
+    "functions": [
+      {
+        "name": "Migration200b1::migrate_datetime",
+        "complexity": 11
+      },
+      {
+        "name": "Migration200b1::migrate_authentication",
+        "complexity": 13
+      }
+    ]
+  },
+  {
+    "path": "tgl/utils/others.py",
+    "file_name": "others.py",
+    "functions": [
+      {
+        "name": "toggl",
+        "complexity": 14
+      }
+    ]
+  }
+]
