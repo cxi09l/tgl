@@ -2,7 +2,7 @@
 
 Any contribution are welcomed.
 
-For submitting PRs, they need to have test coverage. GitHub Actions runs the unit tests on every PR and they must pass. Integration tests run against the live Toggl API and are triggered manually via workflow dispatch.
+For submitting PRs, they need to have test coverage. GitHub Actions runs the unit tests and the pre-commit hooks (except the trivy scan) on every PR and they must pass. Integration tests run against the live Toggl API and are triggered manually via workflow dispatch.
 
 ## Developing
 
@@ -43,7 +43,10 @@ Tests are written using `pytest` framework and are split into three categories (
 
 ## Running tests
 
-In order to run tests, install the test dependencies into the project's virtualenv with `uv sync --extra test`, then run the suite with `uv run pytest`.
+In order to run tests, install the test dependencies into the project's virtualenv with `uv sync --extra test`, then run the unit tests with `uv run pytest`. They need no network and ignore any `TOGGL_*` variables you have exported.
 
-By default unit and integration tests are run without the one testing premium functionality, as most probably you don't have access to Premium workspace for testing purposes.
-If you want to run just specific category you can do so using for example`pytest -m unit` for only unit tests.
+The integration tests only run when you ask for them, because they empty the account and use up its hourly request quota:
+
+```shell
+uv run pytest -m "integration and not premium" --no-cov
+```

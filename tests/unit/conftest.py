@@ -1,7 +1,17 @@
+import os
+
 import pytest
 import requests
 
 from .. import helpers
+
+
+@pytest.fixture(autouse=True)
+def no_account_from_environment(monkeypatch):
+    """Keep the account of the surrounding shell away from the unit tests: its variables override every config file."""
+    for name in list(os.environ):
+        if name.startswith("TOGGL_"):
+            monkeypatch.delenv(name)
 
 
 @pytest.fixture
