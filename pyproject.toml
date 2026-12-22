@@ -34,6 +34,7 @@ dependencies = [
     "click-completion==0.5.2",
     "pbr==6.1.1",
     "notify-py==0.3.42",
+    "duckdb>=2.0.1",
 ]
 
 [project.urls]

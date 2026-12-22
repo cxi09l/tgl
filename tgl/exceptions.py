@@ -42,6 +42,14 @@ class TogglConfigMigrationException(TogglException):
     pass
 
 
+class HistoryException(TogglException):
+    """
+    Exception raised when the local history cannot be used or completed.
+    """
+
+    pass
+
+
 class TglCliException(TogglException, click.ClickException):
     """
     Exception related to the CLI functionality.

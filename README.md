@@ -48,6 +48,10 @@ $ tgl now
 $ tgl projects ls
 ```
 
+### Local history
+
+`tgl sync` stores what changed in your time entries since the last sync in a local DuckDB file, so you can still see how they looked before they were edited or deleted in Toggl. See [Local history](docs/history.md).
+
 ### API wrappers
 
 `tgl` includes Python class wrappers that follow a pattern similar to Django's ORM.

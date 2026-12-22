@@ -11,6 +11,10 @@ For new releases, see the [GitHub releases](https://github.com/sekR4/tgl/release
 * Renamed the distribution, CLI executable, and Python package to `tgl`.
 * Changed the default configuration file to `~/.tglrc` (or `$XDG_CONFIG_HOME/.tglrc` if set); `~/.togglrc` is no longer read.
 
+### Features
+
+* `tgl sync` stores every version of your time entries in a local history, including deleted ones. See [Local history](docs/history.md).
+
 ### Bug Fixes
 
 * An exhausted hourly request quota is reported as such, with the time until it resets, instead of as missing Premium functionality. The exit code is 10 instead of 42.

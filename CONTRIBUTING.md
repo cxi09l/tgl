@@ -27,6 +27,11 @@ will be messed up with and eventually **deleted**! Get API token for this test a
 `TOGGL_API_TOKEN`. Also figure out the Workspace ID of your account (`tgl workspaces ls`) and set it as `TOGGL_DEFAULT_WORKSPACE_ID`
 environmental variable.
 
+The local history (`tgl sync`) belongs to one Toggl account, and by default it is your own in `~/.tgl/tgl.db`. Wherever you
+export the credentials of the test account, also set `TGL_DB` to a file of its own, for example
+`export TGL_DB=~/.tgl/test-account.db`. Otherwise `tgl sync` is refused, or if there is no history yet, it creates yours
+with the test account. The tests themselves always use a temporary file and never touch `~/.tgl`.
+
 There are two sets of integration tests: normal and premium. To be able to run the premium set you have to have a paid
 workspace; premium tests are skipped otherwise and are not run in CI.
 
