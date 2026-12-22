@@ -1,5 +1,4 @@
 import logging
-import json
 from pprint import pformat
 from time import sleep
 
@@ -152,7 +151,7 @@ def handle_error(response):
 
 
 def _toggl_request(url, method, data, headers, auth):
-    logger.info("Sending {} to '{}' data: {}".format(method.upper(), url, json.dumps(data)))
+    logger.info("Sending {} to '{}' data: {}".format(method.upper(), url, data))
     if method == "delete":
         response = requests.delete(url, auth=auth, data=data, headers=headers)
     elif method == "get":

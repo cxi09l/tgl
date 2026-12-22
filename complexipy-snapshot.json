@@ -62,10 +62,6 @@
         "complexity": 12
       },
       {
-        "name": "cli",
-        "complexity": 13
-      },
-      {
         "name": "entry_ls",
         "complexity": 19
       }

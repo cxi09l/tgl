@@ -12,7 +12,7 @@ import pendulum
 from prettytable import PrettyTable
 
 from tgl import api, exceptions, utils, __version__
-from tgl.cli import helpers, types
+from tgl.cli import helpers, output, types
 from tgl.cli.themes import themes
 
 logger = logging.getLogger("tgl.cli.commands")
@@ -30,7 +30,8 @@ def entrypoint(args, obj=None):
     To propagate exceptions out of the tool, use TGL_EXCEPTIONS=1.
     """
     try:
-        cli(args, obj=obj or {})
+        with output.silenced(_is_quiet(args)):
+            cli(args, obj=obj or {})
     except exceptions.TogglException as e:
         logger.error(str(e).strip())
         logger.debug(traceback.format_exc())
@@ -42,6 +43,12 @@ def entrypoint(args, obj=None):
         logger.error(str(e).strip())
         logger.debug(traceback.format_exc())
         exit(1)
+
+
+def _is_quiet(args):
+    """Click reports an unknown option or command before it runs cli(), so --quiet has to be known earlier."""
+    ctx = cli.make_context("tgl", list(args), resilient_parsing=True, ignore_unknown_options=True)
+    return ctx.params["quiet"]
 
 
 @click.group(cls=utils.SubCommandsGroup)
@@ -86,6 +93,8 @@ def cli(ctx, quiet, verbose, debug, simple, header, config=None):
      * 43 - Authentication failed
      * 44 - Resource defined by SPEC not found
     """
+    output.start_logging(output.stderr_level(quiet, verbose, debug))
+
     if ctx.obj.get("config") is None:
         if config is None:
             config = utils.Config.factory()
@@ -100,36 +109,11 @@ def cli(ctx, quiet, verbose, debug, simple, header, config=None):
     else:
         config = ctx.obj["config"]
 
-    main_logger = logging.getLogger("toggl")
-    main_logger.setLevel(logging.DEBUG)
-
-    # Logging to Stderr
-    default = logging.StreamHandler()
-    default_formatter = logging.Formatter("%(levelname)s: %(message)s")
-    default.setFormatter(default_formatter)
-
     ctx.obj["simple"] = simple
     ctx.obj["header"] = header
 
-    if verbose:
-        default.setLevel(logging.INFO)
-    elif debug:
-        default.setLevel(logging.DEBUG)
-    else:
-        default.setLevel(logging.ERROR)
-
-    if quiet:
-        # TODO: [Q/Design] Is this good idea?
-        click.echo = lambda *args, **kwargs: None
-    else:
-        main_logger.addHandler(default)
-
     if config.file_logging:
-        log_path = config.file_logging_path
-        fh = logging.FileHandler(log_path)
-        fh_formater = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-        fh.setFormatter(fh_formater)
-        main_logger.addHandler(fh)
+        output.log_to_file(config.file_logging_path)
 
 
 @cli.command("www", short_help="open Toggl's web client")
