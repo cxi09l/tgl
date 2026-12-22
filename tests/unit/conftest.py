@@ -13,12 +13,14 @@ def config():
 
 @pytest.fixture
 def toggl_answers(mocker):
-    """Let Toggl answer every GET request with the given status and headers, without network access."""
+    """Let Toggl answer every GET and POST request with the given status, headers and body, without network access."""
 
-    def answer(status_code, headers):
+    def answer(status_code, headers=None, body=""):
         response = requests.Response()
         response.status_code = status_code
-        response.headers.update(headers)
+        response.headers.update(headers or {})
+        response._content = body.encode()
+        mocker.patch("requests.post", return_value=response)
         return mocker.patch("requests.get", return_value=response)
 
     return answer

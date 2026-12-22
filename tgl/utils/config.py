@@ -71,7 +71,7 @@ class IniConfigMixin:
         self._loaded = False
 
         if self._config_path is not None:
-            self._loaded = self._store.read(self._config_path)
+            self._loaded = self._read_store()
 
             config_version = self._get_version()
             if self.is_loaded and migrations.IniConfigMigrator.is_migration_needed(config_version):
@@ -79,6 +79,16 @@ class IniConfigMixin:
                 migrator.migrate(config_version)
 
         super().__init__(**kwargs)
+
+    def _read_store(self):  # type: () -> list[str]
+        try:
+            return self._store.read(self._config_path)
+        except configparser.ParsingError as e:
+            # The original message quotes the invalid lines, which can contain credentials.
+            line = e.lineno if hasattr(e, "lineno") else e.errors[0][0]
+            raise exceptions.TogglConfigException(
+                f"Config file '{self._config_path}' is not valid, check line {line}."
+            ) from None
 
     def _get_version(self):  # type: () -> version.SemanticVersion
         """
