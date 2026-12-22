@@ -49,6 +49,7 @@ tgl
 ├── start --- starts new time entry
 ├── stop --- stops running time entry
 ├── sum --- shows summary of totally tracked time based on days
+├── sync --- stores what changed in Toggl in the local history
 ├── tasks
 │   ├── add
 │   ├── get
@@ -147,6 +148,7 @@ You can see which options can be specified in command's help page where at the o
 used `(ENV: <name of variable>)` syntax. Bellow you can see general overview of the variables:
 
 * **TGL_CONFIG** - Defines which config file should be used. Should be absolute path. By default `~/.tglrc` is used.
+* **TGL_DB** - Defines the file of the [local history](history.md). By default `~/.tgl/tgl.db` is used.
 * **TOGGL_WORKSPACE** - Defines workspace to be used for the command, can be ID or Name of the Workspace.
 * **TOGGL_TASK** - Defines task to be used, can be ID or Name of the Task.
 * **TOGGL_PROJECT** - Defines project to be used, can be ID or Name of the Project.

@@ -3,6 +3,8 @@
 `tgl` is an independent command-line client and Python library for the Toggl Track API.
 Each part is discussed in detail in the corresponding section.
 
+It can also keep a [local history](history.md) of your time entries, including how they looked before they were changed or deleted in Toggl.
+
 !!! warning "Unofficial project"
     `tgl` is not affiliated with, endorsed by, or sponsored by Toggl. Toggl and Toggl Track are trademarks of Toggl OÜ.
 

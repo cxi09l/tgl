@@ -13,6 +13,7 @@ from prettytable import PrettyTable
 
 from tgl import api, exceptions, utils, __version__
 from tgl.cli import helpers, output, types
+from tgl.cli.sync import sync
 from tgl.cli.themes import themes
 
 logger = logging.getLogger("tgl.cli.commands")
@@ -114,6 +115,9 @@ def cli(ctx, quiet, verbose, debug, simple, header, config=None):
 
     if config.file_logging:
         output.log_to_file(config.file_logging_path)
+
+
+cli.add_command(sync)
 
 
 @cli.command("www", short_help="open Toggl's web client")

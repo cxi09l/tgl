@@ -29,3 +29,11 @@ def set_default_config(session_mocker):
 
     yield
     session_mocker.stopall()
+
+
+@pytest.fixture(autouse=True)
+def database(tmp_path, monkeypatch):
+    """Keep every test away from the real local history in ~/.tgl."""
+    path = tmp_path / "history" / "tgl.db"
+    monkeypatch.setenv("TGL_DB", str(path))
+    return path
