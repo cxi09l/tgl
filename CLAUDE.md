@@ -4,7 +4,7 @@
 
 ### Issue tracker
 
-GitHub Issues on `sekR4/tgl`, via the `gh` CLI. Every new issue goes on the `tgl` project board: create it with `--project tgl`. See `docs/agents/issue-tracker.md`.
+GitHub Issues on `sekR4/tgl`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
