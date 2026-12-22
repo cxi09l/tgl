@@ -112,6 +112,21 @@ class TogglThrottlingException(TogglApiException):
     exit_code = 10
 
 
+class TogglQuotaExceededException(TogglApiException):
+    """
+    Exception raised when the hourly quota of API requests is used up. Retrying before the quota resets is pointless.
+
+    'seconds_until_reset' is None when Toggl does not say when the quota resets.
+    """
+
+    exit_code = 10
+
+    def __init__(self, status_code, message, *args, seconds_until_reset=None):
+        self.seconds_until_reset = seconds_until_reset
+
+        super().__init__(status_code, message, *args)
+
+
 class TogglNotFoundException(TogglApiException):
     """
     Exception raised when requested resource was not found.

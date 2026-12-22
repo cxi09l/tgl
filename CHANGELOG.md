@@ -11,6 +11,10 @@ For new releases, see the [GitHub releases](https://github.com/sekR4/tgl/release
 * Renamed the distribution, CLI executable, and Python package to `tgl`.
 * Changed the default configuration file to `~/.tglrc` (or `$XDG_CONFIG_HOME/.tglrc` if set); `~/.togglrc` is no longer read.
 
+### Bug Fixes
+
+* An exhausted hourly request quota is reported as such, with the time until it resets, instead of as missing Premium functionality. The exit code is 10 instead of 42.
+
 ## [4.0.1](https://github.com/AuHau/toggl-cli/compare/v4.0.0...v4.0.1) (2025-11-02)
 
 
