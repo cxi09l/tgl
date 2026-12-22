@@ -80,7 +80,7 @@ def cli(ctx, quiet, verbose, debug, simple, header, config=None):
      * 0 - Successful execution
      * 1 - Unknown error
      * 2 - CLI parameters/syntax error
-     * 10 - Command failed because of API throttling
+     * 10 - Command failed because of API throttling or an exhausted request quota
      * 40 - The passed data are not valid
      * 42 - Tries to use Premium features on Non-premium workspace
      * 43 - Authentication failed

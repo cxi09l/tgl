@@ -4,6 +4,7 @@ from pprint import pformat
 from time import sleep
 
 import click
+import pendulum
 import requests
 
 from tgl.utils.config import Config
@@ -88,9 +89,39 @@ def convert_credentials_to_api_token(username, password):
     return data["api_token"]
 
 
+def _is_quota_exhausted(response):  # type: (requests.Response) -> bool
+    """
+    Toggl answers 402 both for an exhausted quota and for Premium functionality. An exhausted quota was observed with
+    0 remaining requests; the headers of a genuine Premium 402 are not verified, so nothing else counts as exhausted.
+    """
+    return response.headers.get("X-Toggl-Quota-Remaining") == "0"
+
+
+def _seconds_until_quota_reset(response):  # type: (requests.Response) -> int | None
+    seconds = response.headers.get("X-Toggl-Quota-Resets-In", "")
+    return int(seconds) if seconds.isdecimal() else None
+
+
+def _quota_exceeded_message(seconds_until_reset):  # type: (int | None) -> str
+    message = "Toggl's hourly request quota is used up."
+    if not seconds_until_reset:
+        return message
+
+    return f"{message} It resets in {pendulum.duration(seconds=seconds_until_reset).in_words()}."
+
+
 def handle_error(response):
     logger.debug(f"Handling error for {response.status_code}: {response.text}")
     if response.status_code == 402:
+        if _is_quota_exhausted(response):
+            seconds_until_reset = _seconds_until_quota_reset(response)
+            raise exceptions.TogglQuotaExceededException(
+                response.status_code,
+                response.text,
+                _quota_exceeded_message(seconds_until_reset),
+                seconds_until_reset=seconds_until_reset,
+            )
+
         raise exceptions.TogglPremiumException(
             "Request tried to utilized Premium functionality on workspace which is not Premium!"
         )
