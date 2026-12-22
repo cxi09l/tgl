@@ -9,6 +9,26 @@ on:
       - "**"
 
 jobs:
+  hooks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: uv sync --extra test
+
+      # Skipped: this job also runs on main, and trivy is not installed here.
+      - name: Run pre-commit hooks
+        run: uv run prek run --all-files --skip no-commit-to-branch --skip trivy-deps
+
   python:
     runs-on: ubuntu-latest
 
